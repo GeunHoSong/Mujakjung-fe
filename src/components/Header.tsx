@@ -24,24 +24,48 @@ function Header() {
     return (
         <header className="site-header">
             {/* 1. 왼쪽: 로고 및 서비스 이름 */}
-              {/* 1. 왼쪽: 로고 및 서비스 이름 */}
-            <div style={{ display: "flex",alignItems: "center",gap: "10px"}}>
-                <Link to="/" style={{ display: "flex" }}>
-                    <img src={logo}alt="무작정 로고"width="55"height="55"style={{objectFit: "contain"}}/>
+            <div className="header-brand">
+                <Link to="/" className="header-logo">
+                    <img src={logo} alt="무작정 로고" />
                 </Link>
-                <Link to="/" style={{ textDecoration: "none",color: "#123D32",fontSize: "26px",fontWeight: "bold",whiteSpace: "nowrap"}}>무작정
+
+                <Link to="/" className="header-brand-name">
+                무작정
                 </Link>
             </div>
+            {/* 2. 중앙: PC 내비게이션 메뉴 */}
+                <nav className="header-main-nav">
+                    <Link to="/board/list">커뮤니티</Link>
+                    <Link to="/search">여행 둘러보기</Link>
+                    <Link to="notice/list">공지사항</Link>
+                </nav>
             
             {/* 3. 오른쪽: 사용자 인증 및 계정 메뉴 */}
-            <div style={{display: "flex",alignItems: "center",gap: "10px"}}>
+            <div className="header-actions">
                 <button type="button" onClick={()=> navigate("/chat")} style={aiButtonStyle}>
                     무무와 대화하기
                 </button>
-                <button type="button" onClick={()=> navigate("/board/list")} style={buttonStyle}>
-                    커뮤니티
-                </button>
                 <nav id="header-account-menu"className={`header-account-menu ${menuOpen ? "open" : ""}`}aria-label="사용자 메뉴">
+               <div className="header-mobile-nav">
+                    <button type="button" style={aiButtonStyle} onClick={()=> {
+                        setMenuOpen(false);
+                        navigate("/chat")
+                    }}>
+                        무무와 대화하기
+                    </button>
+                    <button type="button" onClick={()=> {
+                        setMenuOpen(false);
+                        navigate("/search")
+                    }}>
+                        여행 둘러보기
+                    </button>
+                    <button type="button" onClick={()=>{
+                        setMenuOpen(false);
+                        navigate("/notice/list")
+                    }}>
+                        공지사항
+                    </button>
+                </div>
                 {token ? (
                     <>
                         {/* 로그인 사용자 이름 */}

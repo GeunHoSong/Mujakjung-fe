@@ -4,7 +4,7 @@
    ========================================= */
 .recommend-card {
     width: 100%;
-    max-width: 760px; /* 카드의 최대 너비 */
+    max-width: 1200px; /* 카드의 최대 너비 */
     margin: 0 auto; /* 좌우 가운데 정렬 */
     padding: 32px; /* 카드 내부 여백 */
     box-sizing: border-box;
@@ -33,10 +33,20 @@
    3. 여행 카테고리 버튼 영역
    ========================================= */
 .category-tabs {
-    display: flex; /* 버튼 가로 배치 */
-    gap: 12px; /* 버튼 사이 간격 */
-    margin-bottom: 28px;
-    justify-content: center; /* 가운데 정렬 */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto 28px;
+    padding: 6px;
+
+    background-color: #F0F3FD;
+    border: 1px solid #D5DED7;
+    border-radius: 50px;
+    box-sizing: border-box;
 }
 
 
@@ -44,18 +54,18 @@
    4. 기본 카테고리 버튼
    ========================================= */
 .category-tab {
-    padding: 12px 24px;
-    border: 1px solid #d1d5db;
-    border-radius: 12px;
+    flex: 1;
+    padding: 14px 20px;
+    border: none;
+    border-radius: 50px;
 
-    background-color: #ffffff;
-    color: #4b5563;
+    background-color: transparent;
+    color: #123D32;
 
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 600;
-
-    cursor: pointer; /* 마우스 포인터 변경 */
-    transition: all 0.25s ease; /* 부드러운 효과 */
+    cursor: pointer;
+    transition: all 0.25s ease;
 }
 
 
@@ -63,9 +73,9 @@
    5. 선택된 카테고리 버튼
    ========================================= */
 .category-tab.active {
-    background-color: #2563eb;
-    color: #ffffff;
-    border-color: #2563eb;
+    background: linear-gradient(135deg, #287A50, #06483C);
+    color: #FFFFFF;
+    box-shadow: 0 3px 6px rgba(6, 72, 60, 0.2);
 }
 
 
@@ -75,6 +85,10 @@
 .category-tab:hover {
     border-color: #2563eb;
 }
+/* 6. 마우스 효과 */
+.category-tab:hover:not(.active) {
+    background-color: #E0EAE1;
+}
 
 
 /* =========================================
@@ -82,14 +96,34 @@
    ========================================= */
 .recommend-input {
     width: 100%;
-    padding: 12px 16px;
+    min-height: 120px;
+    padding: 14px 16px;
 
-    border: 1px solid #d1d5db;
-    border-radius: 10px;
+    border: 1px solid #D5DED7;
+    border-radius: 12px;
+    background-color: #FFFFFF;
 
     box-sizing: border-box;
+    font-size: 15px;
+    font-family: inherit;
+    line-height: 1.7;
+    resize: vertical;
+}
+/* 여행 요청 안내 문구 */
+.query-description{
+    margin:  0 0 12px ;
+    color: #4B5563;
     font-size: 14px;
 }
+/* 입력 글자 수 */
+.query-count {
+    margin-top: 6px;
+    text-align: right;
+    font-size: 12px;
+    color:#6B7280;
+}
+
+
 
 
 /* =========================================
@@ -228,7 +262,7 @@
     margin-top: 24px;
     padding: 16px;
 
-    background: linear-gradient(135deg, #2563eb, #4f46e5);
+    background: linear-gradient(135deg, #287A50, #06483C);
     color: #ffffff;
 
     border: none;
@@ -243,7 +277,7 @@
 
 .recommend-button:hover {
     transform: translateY(-2px);
-    box-shadow: 0 6px 16px rgba(37, 99, 235, 0.2);
+    box-shadow: 0 6px 16px rgba(6, 72, 60, 0.2);
 }
 
 .recommend-button:active {
@@ -285,4 +319,122 @@
     color: #ffffff;
     border-color: #2563eb;
     font-weight: bold;
+}
+
+/* 15. 여행 요청 및 조건 좌우 배치 */
+.recommend-layout {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 28px;
+    align-items: start;
+}
+
+/* 왼쪽 여행 요청 영역 */
+.recommend-left{
+    min-width: 0;
+}
+
+/* 모바일에서는 세로 배치 */
+@media (max-width: 768px) {
+    .recommend-layout {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+/* 16-4. 여행 조건 선택창 */
+.travel-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr ;
+    gap: 16px;
+}
+.travel-option-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.travel-option-field label {
+    font-size: 15px;
+    font-weight: 700;
+    color: #123D32;
+}
+.travel-option-field select{
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D5DED7;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #123D32;
+    font-size: 15px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+.travel-option-field select:focus{
+    outline: none;
+    border-color: #2F5D50;
+}
+
+/* 6. 작은 모바일 화면 대응 */
+@media (max-width: 480px) {
+    .travel-options {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+}
+/* 17-1. 맞춤 여행 전체 영역 */
+.custom-travel-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    padding: 20px;
+    margin: 24px 0;
+    background-color: #F4F7F2;
+    border: 1px solid #D5DED7;
+    border-radius: 12px;
+}
+/* 17-2. 개별 맞춤 여행 설정 */
+.custom-travel-field{
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+}
+
+/* 17-3. 맞춤 여행 제목 */
+.custom-travel-field label{
+    font-size: 15px;
+    font-weight: 700;
+    color: #123D32;
+}
+
+/* 17-4. 최대 이동 거리 표시 */
+.custom-travel-field strong{
+    font-size: 16px;
+    color: #2F5D50;
+}
+/* 17-5. 이동 거리 슬라이더 */
+.custom-travel-field input[type="range"]{
+    width: 100%;
+    accent-color: #2F5D50;
+    cursor: pointer;
+}
+/* 17-6. 이동 수단 선택창 */
+.custom-travel-field select{
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D5DED7;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #123D32;
+    font-size: 15px;
+    box-sizing: border-box;
+    cursor: pointer;
+}
+
+/* 17-7. 모바일 화면 대응 */
+@media (max-width: 768px) {
+    .custom-travel-section {
+        grid-template-columns: 1fr;
+    }
 }
