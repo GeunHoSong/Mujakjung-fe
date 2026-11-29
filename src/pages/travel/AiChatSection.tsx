@@ -301,32 +301,13 @@ return (
             <div className="ai-chat-panel">
 
                 {/* 4. 채팅창 헤더 */}
-                <div
-                    style={{
-                        background: "#1d4ed8",
-                        color: "white",
-                        padding: "16px 20px",
-                        fontWeight: "bold",
-                        fontSize: "16px",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center"
-                    }}
-                >
+                <div className="ai-chat-header">
                     <span>무작정 AI 감성 가이드와 대화 중</span>
 
                     {/* X 버튼: 추천 설정 화면으로 돌아가기 */}
-                    <button
-                        type="button"
-                        onClick={() => setIsCharOpen(false)}
-                        style={{
-                            background: "transparent",
-                            border: "none",
-                            color: "white",
-                            fontSize: "22px",
-                            cursor: "pointer"
-                        }}
-                    >
+                    <button type="button"onClick={() => setIsCharOpen(false)}
+                        className="ai-chat-close"
+                        >
                         ✕
                     </button>
                 </div>
@@ -338,74 +319,17 @@ return (
                     - AI 답변
                     - AI 추천 결과
                 ===================================== */}
-                <div
-                    style={{
-                        width: "100%",
-                        flex: 1,
-                        padding: "20px",
-                        overflowY: "auto",
-                        display: "flex",
-                        flexDirection: "column",
-                        gap: "16px",
-                        background: "#f8f9fa",
-                        boxSizing: "border-box"
-                    }}
-                >
+                <div className="ai-chat-messages" >
 
                     {message.map((msg, idx) => (
 
                         /* 6. 메시지 한 줄 */
-                        <div
-                            key={idx}
-                            style={{
-                                width: "100%",
-                                display: "flex",
-                                justifyContent:
-                                    msg.sender === "user"
-                                        ? "flex-end"
-                                        : "flex-start",
-                                boxSizing: "border-box"
-                            }}
-                        >
+                        <div key={idx} className={`ai-message-row ${msg.sender}`}>
 
                             {/* 7. 메시지 말풍선 */}
-                            <div
-                                style={{
-                                    width:
-                                        msg.sender === "ai" &&
-                                        msg.recommendation
-                                            ? "100%"
-                                            : "fit-content",
-
-                                    maxWidth:
-                                        msg.sender === "ai" &&
-                                        msg.recommendation
-                                            ? "100%"
-                                            : "90%",
-
-                                    padding: "14px 18px",
-                                    borderRadius: "16px",
-                                    fontSize: "14px",
-                                    lineHeight: "1.6",
-                                    whiteSpace: "pre-line",
-                                    boxSizing: "border-box",
-
-                                    background:
-                                        msg.sender === "user"
-                                            ? "#2563eb"
-                                            : "#ffffff",
-
-                                    color:
-                                        msg.sender === "user"
-                                            ? "#ffffff"
-                                            : "#1f2937",
-
-                                    border:
-                                        msg.sender === "ai"
-                                            ? "1px solid #e5e7eb"
-                                            : "none"
-                                }}
-                            >
+                            <div className={`ai-message-bubble ${msg.sender} ${
+                                msg.recommendation ? "has-recommendation" : ""
+                            }`}  >
 
                                 {/* 8. 사용자 질문 또는 AI 답변 */}
                                 <div>{msg.text}</div>
@@ -421,22 +345,10 @@ return (
                                 {msg.sender === "ai" &&
                                     msg.recommendation && (
 
-                                    <div
-                                        style={{
-                                            width: "100%",
-                                            marginTop: "16px",
-                                            boxSizing: "border-box"
-                                        }}
-                                    >
+                                    <div className="ai-recommend-result" >
 
                                         {/* 추천 제목 */}
-                                        <h3
-                                            style={{
-                                                margin: "0 0 8px",
-                                                fontSize: "17px",
-                                                color: "#166534"
-                                            }}
-                                        >
+                                        <h3 className="ai-recommend-title">
                                             {msg.recommendation.title ||
                                                 "맞춤 추천 장소"}
                                         </h3>
@@ -444,12 +356,7 @@ return (
 
                                         {/* 전체 추천 일정 설명 */}
                                         {msg.recommendation.summary && (
-                                            <p
-                                                style={{
-                                                    margin: "0 0 12px",
-                                                    color: "#4b5563"
-                                                }}
-                                            >
+                                            <p className="ai-recommend-summary">
                                                 {msg.recommendation.summary}
                                             </p>
                                         )}
@@ -459,14 +366,7 @@ return (
                                         {msg.recommendation.itinerary &&
                                             msg.recommendation.itinerary.length > 0 && (
 
-                                            <div
-                                                style={{
-                                                    width: "100%",
-                                                    maxWidth: "100%",
-                                                    margin: "0 auto 20px",
-                                                    boxSizing: "border-box"
-                                                }}
-                                            >
+                                            <div className="ai-itinerary-map">
                                                 <ItineraryMap
                                                     itinerary={
                                                         msg.recommendation.itinerary
@@ -484,22 +384,10 @@ return (
                                         {msg.recommendation.itinerary?.map(
                                             (dayItem) => (
 
-                                                <div
-                                                    key={dayItem.day}
-                                                    style={{
-                                                        width: "100%",
-                                                        marginTop: "16px",
-                                                        boxSizing: "border-box"
-                                                    }}
-                                                >
+                                                <div key={dayItem.day} className="ai-itinerary-day">
 
-                                                    <h4
-                                                        style={{
-                                                            margin: "0 0 10px",
-                                                            color: "#1f2937"
-                                                        }}
-                                                    >
-                                                        {dayItem.day}일 차
+                                                    <h4 className="ai-itinerary-day-title">
+                                                         {dayItem.day}일 차
                                                     </h4>
 
 
@@ -508,28 +396,17 @@ return (
                                                         (item, itemIndex) => (
 
                                                             <div
-                                                                key={`${item.place || "place"}-${itemIndex}`}
-                                                                style={{
-                                                                    width: "100%",
-                                                                    marginTop: "12px",
-                                                                    padding: "14px",
-                                                                    borderRadius: "12px",
-                                                                    border: "1px solid #e5e7eb",
-                                                                    background: "#ffffff",
-                                                                    boxSizing: "border-box"
-                                                                }}
+                                                                key={`${item.place || "place"}-${itemIndex}`} className="ai-place-card"
                                                             >
                                                                 {/*관광지 이미지 */}
                                                                 {item.image_url && (
-                                                                    <img src={item.image_url} alt={item.place} 
-                                                                    style={{width:"100%" , height:"180px", objectFit:"cover", borderRadius:"10px", marginBottom: "10px"}}
+                                                                    <img src={item.image_url} alt={item.place} className="ai-place-image"
+                                                                    
                                                                     />
                                                                 )}
 
                                                                 {/* 장소 이름 */}
-                                                                <h4 style={{margin: "0 0 8px",fontSize: "15px",color: "#111827"
-                                                                    }}
-                                                                >
+                                                                <h4 className="ai-place-title">
                                                                     {itemIndex + 1}.{" "}
                                                                     {item.place ||
                                                                         "장소명 없음"}
@@ -538,7 +415,7 @@ return (
 
                                                                 {/* 장소 카테고리 */}
                                                                 {item.category && (
-                                                                    <p style={{ margin: "5px 0" }}>
+                                                                    <p className="ai-place-info">
                                                                         {item.category}
                                                                     </p>
                                                                 )}
@@ -546,7 +423,7 @@ return (
 
                                                                 {/* 방문 시간 */}
                                                                 {item.time && (
-                                                                    <p style={{ margin: "5px 0" }}>
+                                                                    <p className="ai-place-info">
                                                                         {item.time}
                                                                     </p>
                                                                 )}
@@ -554,25 +431,15 @@ return (
 
                                                                 {/* 장소 주소 */}
                                                                 {item.address && (
-                                                                    <p
-                                                                        style={{
-                                                                            margin: "5px 0",
-                                                                            color: "#4b5563"
-                                                                        }}
-                                                                    >
-                                                                        📍 {item.address}
+                                                                    <p className="ai-place-address ">
+                                                                        {item.address}
                                                                     </p>
                                                                 )}
 
 
                                                                 {/* 장소 설명 */}
                                                                 {item.description && (
-                                                                    <p
-                                                                        style={{
-                                                                            margin: "8px 0",
-                                                                            lineHeight: "1.6"
-                                                                        }}
-                                                                    >
+                                                                    <p className="ai-place-description">
                                                                         {item.description}
                                                                     </p>
                                                                 )}
@@ -580,13 +447,8 @@ return (
 
                                                                 {/* 추천 이유 */}
                                                                 {item.recommendation_reason && (
-                                                                    <p
-                                                                        style={{
-                                                                            margin: "8px 0 0",
-                                                                            color: "#166534"
-                                                                        }}
-                                                                    >
-                                                                        추천 이유:{" "}
+                                                                    <p className="ai-place-reason" >
+                                                                        추천 이유:{"ai-place-reason "}
                                                                         {item.recommendation_reason}
                                                                     </p>
                                                                 )}
@@ -596,13 +458,7 @@ return (
                                                                 {item.latitude != null &&
                                                                     item.longitude != null && (
 
-                                                                    <p
-                                                                        style={{
-                                                                            margin: "8px 0 0",
-                                                                            color: "#6b7280",
-                                                                            fontSize: "12px"
-                                                                        }}
-                                                                    >
+                                                                    <p className="ai-place-conrdinate">
                                                                         위치 좌표 확인 완료
                                                                     </p>
                                                                 )}
@@ -620,7 +476,7 @@ return (
                                         {(!msg.recommendation.itinerary ||
                                             msg.recommendation.itinerary.length === 0) && (
 
-                                            <p style={{ color: "#6b7280" }}>
+                                            <p className="ai-recommend-empty">
                                                 추천 장소가 없어요.
                                                 검색 결과와 서버 응답을 확인해 주세요.
                                             </p>
@@ -641,12 +497,8 @@ return (
                                         (day) => day.courses.length > 0
                                     ) && (
 
-                                    <div style={{ marginTop: "12px" }}>
-                                        <button
-                                            type="button"
-                                            onClick={() =>
-                                                navigate(
-                                                    "/travel/TravelSave",
+                                    <div className="ai-save-area">
+                                        <button type="button"onClick={() =>navigate("/travel/TravelSave",
                                                     {
                                                         state: {
                                                             travelData:
@@ -655,16 +507,7 @@ return (
                                                     }
                                                 )
                                             }
-                                            style={{
-                                                padding: "8px 14px",
-                                                backgroundColor: "#4F46E5",
-                                                color: "#ffffff",
-                                                border: "none",
-                                                borderRadius: "6px",
-                                                fontSize: "13px",
-                                                fontWeight: "bold",
-                                                cursor: "pointer"
-                                            }}
+                                           className="ai-save-button"
                                         >
                                             이 일정을 AI 여행 저장하기
                                         </button>
@@ -678,13 +521,7 @@ return (
 
                     {/* 13. AI 응답 대기 중 로딩 표시 */}
                     {loading && (
-                        <div
-                            style={{
-                                color: "#888",
-                                fontSize: "14px",
-                                padding: "10px"
-                            }}
-                        >
+                        <div className="ai-chat-loading" >
                             마음에 맞는 장소를 찾고 답변을 정리하는 중이에요...
                         </div>
                     )}
@@ -700,18 +537,7 @@ return (
                     14. 사용자 메시지 입력 폼
                     - 추가 질문을 입력하고 AI에게 전송
                 ===================================== */}
-                <form
-                    onSubmit={handleSendMessage}
-                    style={{
-                        width: "100%",
-                        padding: "16px",
-                        background: "#ffffff",
-                        borderTop: "1px solid #eaeaea",
-                        display: "flex",
-                        gap: "10px",
-                        boxSizing: "border-box"
-                    }}
-                >
+                <form onSubmit={handleSendMessage} className="ai-chat-form">
 
                     {/* 사용자 입력창 */}
                     <input
@@ -719,33 +545,12 @@ return (
                         value={input}
                         onChange={(e) => setInput(e.target.value)}
                         placeholder="예: 요즘 너무 지쳐서 조용한 곳에서 힐링하고 싶어..."
-                        style={{
-                            flex: 1,
-                            minWidth: 0,
-                            border: "1px solid #d1d5db",
-                            borderRadius: "10px",
-                            padding: "12px 16px",
-                            outline: "none",
-                            fontSize: "14px",
-                            boxSizing: "border-box"
-                        }}
+                        className="ai-chat-input"
                     />
 
 
                     {/* 메시지 전송 버튼 */}
-                    <button
-                        type="submit"
-                        disabled={loading}
-                        style={{
-                            background: loading ? "#93c5fd" : "#2563eb",
-                            color: "white",
-                            border: "none",
-                            padding: "0 20px",
-                            borderRadius: "10px",
-                            fontWeight: "bold",
-                            cursor: loading ? "not-allowed" : "pointer"
-                        }}
-                    >
+                    <button type="submit"disabled={loading} className="ai-chat-send">
                         {loading ? "생성 중..." : "보내기"}
                     </button>
 
