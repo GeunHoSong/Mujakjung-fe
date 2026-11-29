@@ -12,8 +12,8 @@ function ComingSoon(){
                 <p className="coming-soon-data"> 
                     2026년 12월 무료 베타 오픈 예정 
                 </p>
-                <p className="coming-soon-copyright">
-                    현재 서비스는 준비중으로 일부 기능의 이용을 제한을 합니다
+                <p className="coming-soon-notice">
+                    현재 서비스 준비 중으로 일부 기능의 이용이 제한됩니다.
                 </p>
             </div>
         </div>
