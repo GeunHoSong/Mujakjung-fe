@@ -11,7 +11,7 @@ function Login() {
   const navigate = useNavigate();
 
   // 서버 주소 통일
-  const SERVER_URL = "http://localhost:8080";
+  const SERVER_URL = import.meta.env.VITE_API_URL;
 
   // 1. 소셜 로그인 성공 후 토큰, 권한, 이름 처리
   useEffect(() => {

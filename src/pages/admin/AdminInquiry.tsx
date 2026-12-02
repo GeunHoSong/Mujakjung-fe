@@ -1,5 +1,6 @@
 import axios from "axios";
 import React, { use, useEffect, useState } from "react";
+const API_URL = import.meta.env.VITE_API_URL;
 interface Inquiry {
     id: number;
     title: string;
@@ -19,7 +20,7 @@ function AdminInquiry(){
     const fetchInquiries = async () =>  {
         try{
             const token = localStorage.getItem("accessToken");
-            const response = await axios.get("http://localhost:8080/api/admin/inquires", {
+            const response = await axios.get(`${API_URL}/api/admin/inquires`, {
                  headers: {Authorization: `Bearer${token}`}
 
             });
@@ -47,8 +48,7 @@ function AdminInquiry(){
 
         try{
             const token  = localStorage.getItem("accessToken");
-            await axios.post(`http://localhost:8080/api/inquires/${id}/answer`,
-                {answer: answerText},
+           await axios.post(`${API_URL}/api/inquires/${id}/answer`,
                 {headers: {Authorization: `Bearer${token}`}}
             );
             alert("답변이 등록되었습니다");

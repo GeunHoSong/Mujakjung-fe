@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import api from "../../axiosConfig"; // Axios 설정 파일 불러오기
 import "./MyPageEditProFile.css";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function MyPageEditProfile() {
     const navigate = useNavigate();
@@ -76,7 +77,7 @@ function MyPageEditProfile() {
                 <div style={{ textAlign: 'center' }}>
                     {profileImg && !file && (
                         <img 
-                            src={`http://localhost:8080/api/member/display?fileName=${profileImg}`}
+                            src={`${API_URL}/api/member/display?fileName=${profileImg}`}
                             alt="현재 프로필"
                             style={{ width: '100px', height: '100px', borderRadius: '50%', objectFit: 'cover', marginBottom: '10px' }}
                         />

@@ -8,7 +8,7 @@ import NoticeSave from "../notice/NoticeSave";
 import AdminInquiry from "./AdminInquiry";
 import { useNavigate } from "react-router-dom";
 import "./Admin.css";
-
+const API_URL = import.meta.env.VITE_API_URL;
 function AdminMain() {
     const navigate = useNavigate();
 
@@ -48,7 +48,7 @@ function AdminMain() {
         };
 
         axios.post(
-            "http://localhost:8080/api/admin/register",
+            `${API_URL}/api/admin/register`,
             travelData,
             {
                 headers: {

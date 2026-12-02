@@ -1,6 +1,7 @@
 import React , {useState, useEffect} from "react";
 import axios from "axios";
 import { useFormStatus } from "react-dom";
+const API_URL = import.meta.env.VITE_API_URL;
 
 // 회원 정보 데이터의 타입을 미리 정의 해두면 typescript을 쓸때 오류 방지 가능성 있음 
 interface Member {
@@ -18,7 +19,7 @@ function AdminMainMember(){
     // 백엔드 api 연동 영역 주설 처리 예측 
     useEffect(()=>{
         const token = localStorage.getItem("accessToken");
-      axios.get("http://localhost:8080/api/admin/members", {
+        axios.get(`${API_URL}/api/admin/members`, {
         headers: { Authorization: `Bearer ${token}` }
       })
       .then(res => setMembers(res.data))
@@ -32,8 +33,7 @@ function AdminMainMember(){
       if(!window.confirm("정말 삭제 하시 겠습니까")) return;
       try{
         const token = localStorage.getItem("token");
-        await axios.delete(`http://localhost:8080/api/members/${id}`, {
-          headers: {Authorization: `Bearer ${token}`}
+        await axios.delete(`${API_URL}/api/members/${id}`, {          headers: {Authorization: `Bearer ${token}`}
         });
         // 삭제후  목록 새로 고침 
         setMembers(members.filter(m=>m.id !== id));

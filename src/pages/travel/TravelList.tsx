@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import axios from "axios";
 import { useNavigate } from "react-router-dom";
 import type { MouseEvent } from 'react';
+const API_URL = import.meta.env.VITE_API_URL;
 
 interface TravelDTO {
   id: number;
@@ -16,7 +17,7 @@ function TravelList() {
 
   useEffect(() => {
     axios
-      .get("http://localhost:8080/api/travels")
+      .get(`${API_URL}/api/travels`)
       .then((res) => {
         setList(res.data);
       })

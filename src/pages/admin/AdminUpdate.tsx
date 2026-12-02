@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function AdminUpdate() {
   const { id } = useParams();
@@ -16,7 +17,7 @@ function AdminUpdate() {
 
   useEffect(() => {
     if (id) {
-      axios.get(`http://localhost:8080/api/travels/${id}`) // 주소 오타 수정(travels)
+      axios.get(`${API_URL}/api/travels/${id}`)
         .then(res => setFormData(res.data))
         .catch(err => console.error("데이터 로드 실패:", err));
     }
@@ -37,7 +38,7 @@ function AdminUpdate() {
       data.append("file", file);
     }
 
-    axios.post(`http://localhost:8080/api/admin/${id}`, data, {
+    axios.post(`${API_URL}/api/admin/${id}`, data, {
       headers: {
         Authorization: `Bearer ${token}`,
         "Content-Type": "multipart/form-data" // 👈 파일 보낼 때 필수!

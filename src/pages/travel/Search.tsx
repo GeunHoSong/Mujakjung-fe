@@ -1,6 +1,8 @@
 import { useSearchParams } from "react-router-dom";
 import TravelCard from "../../components/TravelCard";
 import { useState, useEffect, useMemo } from "react";
+const API_URL = import.meta.env.VITE_API_URL;
+const AI_URL = import.meta.env.VITE_AI_URL;
 
 /**
  * 1. 백엔드 실제 데이터 필드명에 맞춰 수정
@@ -40,7 +42,7 @@ function Search() {
     // 로컬 스토리지에서 신분증(토큰) 꺼내기
     const token = localStorage.getItem("token");
 
-    fetch("http://localhost:8080/api/travels", {
+    fetch(`${API_URL}/api/travels`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",
@@ -88,7 +90,7 @@ function Search() {
   }, [places, keyword, type]);
 
   useEffect(()=>{
-    fetch("http://127.0.0.1:8001/api/tours/hidden")
+    fetch(`${AI_URL}/api/tours/hidden`)
     .then((Response)=>{
       if(!Response){
         throw new Error("숨은 관광지 불러오기 실패")
@@ -139,7 +141,9 @@ function Search() {
                 id: place.id,
                 title: place.title,
                 
-                image: place.image_path ? `http://localhost:8080/image/${place.image_path}` :"test.png" ,
+                image: place.image_path
+                   ? `${API_URL}/image/${place.image_path}`
+                    : "test.png",
                 location: place.location,
                 price: "가격 미정",
               }}

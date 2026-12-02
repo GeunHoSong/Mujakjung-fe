@@ -4,6 +4,8 @@ import { useNavigate } from "react-router-dom";
 import ItineraryMap from "./ItineraryMap";
 import RecommendForm from "../../components/RecommendForm";
 import "./AiChatSection.css";
+
+const AI_URL = import.meta.env.VITE_AI_URL;
 // 1. 부모 컴포넌트에서 전달받는 Props
 interface AiChatSectionProps {
     latitude: number | null;
@@ -142,7 +144,7 @@ function AiChatSection({
         try {
             // 일반 AI 대화와 장소 추천 API 동시 요청
             const [chatResponse, recommendResponse] = await Promise.all([
-                fetch("http://localhost:8001/generate", {
+               fetch(`${AI_URL}/generate`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -152,7 +154,7 @@ function AiChatSection({
                     })
                 }),
 
-                fetch("http://localhost:8001/api/ai/recommend", {
+                fetch(`${AI_URL}/api/ai/recommend`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"

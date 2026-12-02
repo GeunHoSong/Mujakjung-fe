@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function BoardList() {
     const navigate = useNavigate();
@@ -16,7 +17,7 @@ function BoardList() {
     const fetchBoardList = async () => {
         try {
             // Spring Boot 서버의 게시판 목록 API 호출
-            const res = await axios.get("http://localhost:8080/api/board/list");
+            const res = await axios.get(`${API_URL}/api/board/list`);
             // 가져온 데이터(res.data)를 상태에 저장하여 화면에 반영
             setBoardList(res.data);
         } catch (err) {
@@ -30,7 +31,7 @@ function BoardList() {
         }
 
         try {
-            await axios.delete(`http://localhost:8080/api/board/delete/${id}`);
+           await axios.delete(`${API_URL}/api/board/delete/${id}`);
             alert("삭제되었습니다.");
 
             // 삭제 후 목록 다시 불러오기

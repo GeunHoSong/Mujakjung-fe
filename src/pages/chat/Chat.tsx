@@ -1,5 +1,6 @@
 import { useState } from "react";
 import "./Chat.css";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function Chat() {
   // ==========================================
@@ -34,7 +35,7 @@ function Chat() {
     } else {
       // [AI 모드] - 스프링 부트 백엔드(/api/chat)로 POST 요청 전송
       try {
-        const response = await fetch("http://localhost:8080/api/chat", {
+        const response = await fetch(`${API_URL}/api/chat`, {
           method: "POST", // HTTP 메서드 설정
           headers: {
             "Content-Type": "application/json", // JSON 형식으로 데이터 전송 명시
@@ -66,7 +67,7 @@ function Chat() {
   if (!isAgentMode) {
     try {
       // 1. Spring Boot에 상담방 생성 요청
-      const response = await fetch("http://localhost:8080/api/chat/room", {
+      const response = await fetch(`${API_URL}/api/chat/room`, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${localStorage.getItem("accessToken")}`

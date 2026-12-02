@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import api from "../../axiosConfig";
 import { useNavigate } from "react-router-dom";
 import "./MyPaage.css";
+const API_URL = import.meta.env.VITE_API_URL;
 
 // 1. 사용자 정보 타입 정의
 interface UserProfile {
@@ -62,8 +63,7 @@ function Mypage() {
 
                     {/* 등록한 프로필 사진 */}
                     {userProfile.profileImg ? (
-                        <img src={`http://localhost:8080/api/member/display?fileName=${encodeURIComponent(userProfile.profileImg)}`}alt="프로필 이미지"
-                            onError={(e) => {e.currentTarget.style.display = "none";}}/>) : null}
+                        <img src={`${API_URL}/api/member/display?fileName=${encodeURIComponent(userProfile.profileImg)}`}/>) : null}
                     {/* 기본 프로필 아이콘 */}
                     <span className="mypage-default-icon">
                         👤

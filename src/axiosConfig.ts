@@ -2,7 +2,7 @@ import axios from "axios";
 
 // 공통 설정을 가진 인스턴스 생성
 const api = axios.create({
-    baseURL: 'http://localhost:8080', // 여기에 실제 서버 포트를 적어!
+    baseURL: import.meta.env.VITE_API_URL, // 여기에 실제 서버 포트를 적어!
     headers: {
         "Content-Type": "application/json",
     },

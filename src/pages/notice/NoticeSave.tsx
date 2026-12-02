@@ -1,6 +1,7 @@
 import axios from "axios";
 import React ,{useState}from "react";
 import "./NoticeSave.css";
+const API_URL = import.meta.env.VITE_API_URL;
 
 
 function NoticeSave (){
@@ -17,7 +18,7 @@ function NoticeSave (){
     const token = localStorage.getItem("accessToken");
     try{
         // 'Bearer ' 뒤에 공백 하나가 꼭 있어야 해!
-        await axios.post("http://localhost:8080/api/notice/save", { title, writer, content }, { 
+       await axios.post(`${API_URL}/api/notice/save`, { title, writer, content }, {
             headers: { Authorization: `Bearer ${token}` } 
         });
         alert("공지 사항을 성공적으로 등록을 하였습니다");

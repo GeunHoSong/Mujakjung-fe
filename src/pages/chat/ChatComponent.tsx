@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+const API_URL = import.meta.env.VITE_API_URL;
 
 // 메시지 데이터의 구조(인터페이스) 정의
 interface Message {
@@ -19,7 +20,7 @@ function ChatComponent() {
 const handleConnectAgent = async () => {
   try {
     const response = await fetch(
-      "http://localhost:8080/api/chat/room",
+      `${API_URL}/api/chat/room`,
       {
         method: "POST",
         headers: {

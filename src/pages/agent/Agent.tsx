@@ -1,5 +1,6 @@
 import { useState , useEffect} from "react";
 import "./Agent.css";
+const API_URL = import.meta.env.VITE_API_URL;
 interface ChatRoom {
     roomId: number;
     status: string;
@@ -15,7 +16,7 @@ function Agent(){
         const fetchWaitingRooms = async ()=> {
             try {
                 const token = localStorage.getItem("accessToken");
-                const response = await fetch("http://localhost:8080/api/agent/rooms/waiting",{
+                const response = await fetch(`${API_URL}/api/agent/rooms/waiting`, {
                     method: "GET",
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -37,7 +38,7 @@ function Agent(){
     const handleAcceptRoom = async(roomId: number ) => {
         try{
             const token = localStorage.getItem("accessToken");
-            const response = await fetch(`http://localhost:8080/api/agent/rooms/${roomId}/accept`,  {
+            const response = await fetch(`${API_URL}/api/agent/rooms/${roomId}/accept`, {
                 method: "PATCH",
                 headers: {
                     Authorization: `Bearer ${token}`

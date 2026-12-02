@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import axios from "axios";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function TravelDetail() {
   const { id } = useParams();
@@ -17,7 +18,7 @@ function TravelDetail() {
 
     const token = localStorage.getItem("token");
     try {
-      await axios.delete(`http://localhost:8080/api/admin/${id}`, {
+      await axios.delete(`${API_URL}/api/admin/${id}`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       alert("삭제 완료");
@@ -84,7 +85,7 @@ function TravelDetail() {
 
     try {
       const response = await axios.get(
-        `http://localhost:8080/api/travels/${id}`,
+       `${API_URL}/api/travels/${id}`,
         {
           headers: token
             ? { Authorization: `Bearer ${token}` }

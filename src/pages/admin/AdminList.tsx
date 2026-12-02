@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, {useEffect, useState} from "react";
 import { useNavigate } from "react-router-dom";
+const API_URL = import.meta.env.VITE_API_URL;
 
 
 interface TravelData {
@@ -18,9 +19,8 @@ function AdminList(){
 
     // 서버에 데이터 불러 오기
     const fetchPlaces =()=> {
-        axios.get("http://localhost:8080/api/travels").then((res)=> setPlaces(res.data)).catch((err)=> console.error("데이터 로딩 실패", err));
-    }
-
+       axios.get(`${API_URL}/api/travels`).then((res)=> setPlaces(res.data)).catch((err)=> console.error("데이터 로딩 실패", err));
+    }    
 
     useEffect(()=>{
         fetchPlaces()
@@ -29,8 +29,7 @@ function AdminList(){
     const handleDelete = (id: number)=> {
         if(!confirm("정말 삭제 하겠습니까??")) return;
 
-        axios.delete(`http://localhost:8080/api/admin/delete/${id}`).then(()=> {
-            alert("삭젝가 되었습니다 ");
+        axios.delete(`${API_URL}/api/admin/delete/${id}`).then(()=> {
             fetchPlaces()// 삭제 후 목록 새로 고침 
 
         })

@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useNavigate, useLocation } from "react-router-dom";
+const API_URL = import.meta.env.VITE_API_URL;
 
 interface ScheduleItem {
     time: string;
@@ -60,7 +61,7 @@ function TravelSave() {
             setLoading(true);
 
             const response = await axios.post(
-                "http://localhost:8080/api/mypage/travel-plans",
+               `${API_URL}/api/mypage/travel-plans`,
                 payload,
                 {
                     headers: {

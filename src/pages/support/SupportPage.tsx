@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+const API_URL = import.meta.env.VITE_API_URL;
 
 function SupportPage() {
     // 1. FAQ 아코디언 상태 (열린 항목의 인덱스 번호 저장)
@@ -23,7 +24,7 @@ function SupportPage() {
         
         try {
             // 스프링 부트 백엔드로 POST 요청 전송
-            const response = await fetch("http://localhost:8080/api/inquiry", {
+            const response = await fetch(`${API_URL}/api/inquiry`, {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",

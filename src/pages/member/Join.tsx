@@ -42,7 +42,7 @@ function Join() {
     const [thirdPartyAgreed, setThirdPartyAgreed] = useState(false);
     const navigate = useNavigate();
 
-    const SERVER_URL = "http://localhost:8080";
+    const SERVER_URL = import.meta.env.VITE_API_URL;
 
     // --- 3. 비즈니스 로직 함수들 ---
 
