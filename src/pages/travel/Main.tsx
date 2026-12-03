@@ -46,7 +46,7 @@ interface MainProps {
 function Main(_props: MainProps) {
 
     // 현재 위치의 위도와 경도 가져오기
-    const { latitude, longitude } = useGeolocation();
+   const { latitude, longitude, getLocation } = useGeolocation();
 
     // 사용자가 선택한 여행 분위기 태그 관리
     const [selectedTags, setSelectedTags] =
@@ -102,11 +102,7 @@ function Main(_props: MainProps) {
                     setSelectedTags={setSelectedTags}
 
                     // 현재 위치 재조회 기능 (추후 구현)
-                    onFindLocation={() => {
-                        alert(
-                            "위치 재조회 기능을 연결해야 해요"
-                        );
-                    }}
+                    onFindLocation={getLocation}
                 />
 
             </div>
