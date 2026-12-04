@@ -1,3 +1,4 @@
+import api from "../../axiosConfig";
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import kakaoBtn from "../../assets/kakaologin.jpg";
@@ -21,7 +22,8 @@ function Login() {
     const name = params.get("name");
 
     if (token) {
-      console.log("소셜 로그인 토큰 감지됨:", token);
+      localStorage.removeItem("userName");
+      localStorage.removeItem("role");
       localStorage.setItem("accessToken", token); 
       
       if (role) {
@@ -31,7 +33,18 @@ function Login() {
         localStorage.setItem("userName", name);
       }
 
-      window.location.href = "/";
+      api.post("/api/member/mypage")
+        .then((res) => {
+          if (res.data.nickname) {
+            localStorage.setItem("userName", res.data.nickname);
+          }
+        })
+        .catch(() => {
+          console.error("회원 정보 조회 실패");
+        })
+        .finally(() => {
+          window.location.replace("/");
+        });
     }
   }, []);
 
@@ -47,7 +60,7 @@ function Login() {
       if (!response.ok) throw new Error("로그인 실패");
 
       const data = await response.json();
-      console.log("로그인 응답:", data);
+      
 
       localStorage.setItem("accessToken", data.token);
 
