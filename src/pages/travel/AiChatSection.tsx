@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import ItineraryMap from "./ItineraryMap";
-import RecommendForm from "../../components/RecommendForm";
+import RecommendForm, { type TravelOptions } from "../../components/RecommendForm";
 import "./AiChatSection.css";
 
 const AI_URL = import.meta.env.VITE_AI_URL;
@@ -74,6 +74,8 @@ function AiChatSection({
     const [input, setInput] = useState("");
     const [loading, setLoading] = useState(false);
     const [isChatOpen , setIsCharOpen] = useState(false);
+    // 사용자가 선택한 여행 옵션 저장
+    const [travelOptions, setTravelOptions] = useState<TravelOptions| null>(null);
 
     // 처음 채팅 화면에 표시할 AI 인사말
     const [message, setMessage] = useState<Message[]>([
@@ -111,7 +113,7 @@ function AiChatSection({
     };
 
     // 11. AI 대화와 여행 장소 추천 요청
-    const handleSendToAI = async (userQuery: string) => {
+    const handleSendToAI = async (userQuery: string, options:TravelOptions | null = travelOptions) => {
     if (loading) return;
 
     if (latitude == null || longitude == null) {
@@ -132,14 +134,18 @@ function AiChatSection({
 
     const duration = durationMatch
         ? Number(durationMatch[2] || durationMatch[3])
-        : 1;
+        : (options?.duration ?? 1);
 
     // 일반 AI 답변에 위치와 선호 태그 전달
     const enhancedMessage =
-        `[현재 위치 정보: 위도 ${latitude}, 경도 ${longitude}]\n` +
-        `선호 태그: ${tags.length ? tags.join(", ") : "특별한 태그 없음"}\n` +
-        `사용자 요청: ${userQuery}`;
-
+    `[현재 위치 정보: 위도 ${latitude}, 경도 ${longitude}]\n` +
+    `선호 태그: ${tags.length ? tags.join(", ") : "특별한 태그 없음"}\n` +
+    `여행 기간: ${duration}일\n` +
+    `여행 예산: ${options?.budget ?? "미지정"}\n` +
+    `여행 테마: ${options?.theme ?? "미지정"}\n` +
+    `최대 이동 거리: ${options?.max_distance_km ?? "제한 없음"}\n` +
+    `이동수단: ${options?.transport ?? "미지정"}\n` +
+    `사용자 요청: ${userQuery}`;
     // 아래쪽 기존 코드부터는 그대로 유지
         try {
             // 일반 AI 대화와 장소 추천 API 동시 요청
@@ -164,7 +170,11 @@ function AiChatSection({
                         longitude,
                         tags,
                         query: userQuery,
-                        duration
+                        duration, 
+                        budget: options?.budget,
+                        theme: options?.theme,
+                        max_distance_km: options?.max_distance_km,
+                        transport:options?.transport
                     })
                 })
             ]);
@@ -241,16 +251,29 @@ function AiChatSection({
             setLoading(false);
         }
     };
-    const handleRecommend = (query: string  , category: string) => {
-        if(!query.trim()) return;
-        if(latitude == null || longitude == null) {
+    const handleRecommend = (
+    query: string,
+    category: string,
+    options: TravelOptions
+    ) => {
+        if (!query.trim()) return;
+
+        if (latitude == null || longitude == null) {
             alert("먼저 위치를 확인해 주세요");
-            return;
-        }
-        setIsCharOpen(true);
-        const enhancedQuery =`[여행 유형: ${category}]\n${query}`;
-        void handleSendToAI(enhancedQuery);
+        return;
     }
+    // 여행 옵션 전달확인  
+    console.log("RecommendForm에서 받은 여행 옵션:", options)
+
+    // 여행 옵션 저장
+    setTravelOptions(options);
+
+    setIsCharOpen(true);
+
+    const enhancedQuery = `[여행 유형: ${category}]\n${query}`;
+
+    void handleSendToAI(enhancedQuery, options);
+};
 
     // 15. 입력창에서 사용자가 직접 질문을 전송
     const handleSendMessage = (
@@ -447,13 +470,13 @@ return (
                                                                 )}
 
 
+                                                                
                                                                 {/* 추천 이유 */}
-                                                                {item.recommendation_reason && (
-                                                                    <p className="ai-place-reason" >
-                                                                        추천 이유:{"ai-place-reason "}
-                                                                        {item.recommendation_reason}
-                                                                    </p>
-                                                                )}
+                                                                    {item.recommendation_reason && (
+                                                                        <p className="ai-place-reason">
+                                                                            추천 이유: {item.recommendation_reason}
+                                                                        </p>
+                                                                            )}
 
 
                                                                 {/* 위치 좌표 확인 */}

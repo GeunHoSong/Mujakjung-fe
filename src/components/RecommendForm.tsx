@@ -11,7 +11,19 @@ interface RecommendFormProps {
     selectedTags: string[];
     setSelectedTags: React.Dispatch<React.SetStateAction<string[]>>;
     onFindLocation: () => void;
-    onRecommend: (query: string, category: string) => void;
+    onRecommend: (
+        query: string, 
+        category: string,
+        options: TravelOptions
+    ) => void;
+}
+
+export interface TravelOptions {
+    duration: number;
+    budget: number;
+    theme?: string;
+    max_distance_km?: number;
+    transport?: string;
 }
 
 /* ==========================================
@@ -89,6 +101,14 @@ function RecommendForm({
        7. AI 여행 추천 버튼 클릭 함수
     ====================================== */
     const handleRecommend = () => {
+        const options :TravelOptions ={
+            duration,
+            budget,
+            theme : selectedCategory === "테마 여행" ? selectedTheme : undefined,
+            max_distance_km: selectedCategory === "맞춤 여행" ? maxDistance : undefined,
+            transport: transport
+        }
+        
 
         // 현재 위치 확인
         if (latitude == null || longitude == null) {
@@ -107,7 +127,7 @@ function RecommendForm({
             const themeQuery =
                 `${selectedTheme} 테마에 맞는 여행 일정을 추천해 줘. ${query.trim()}`;
 
-            onRecommend(themeQuery, selectedCategory);
+            onRecommend(themeQuery, selectedCategory, options);
             return;
         }
 
@@ -116,9 +136,10 @@ function RecommendForm({
             alert("어떤 여행을 원하는지 입력해 주세요.");
             return;
         }
-
+        // 여행 옵션 확인 
+        console.log("선택한 여행 옵션 확인", options)
         // 부모 컴포넌트에 추천 요청 전달
-        onRecommend(query.trim(), selectedCategory);
+        onRecommend(query.trim(), selectedCategory , options);
     };
 
     /* ======================================
@@ -235,30 +256,70 @@ function RecommendForm({
                             <label htmlFor="travel-duration">
                                 여행 기간
                             </label>
-                            <select id="travel-duration" value={duration} onChange={(e)=> setDuration(Number(e.target.value))}>
-                                <option value={1}>당일치기</option>
-                                <option value={2}>1박2일</option>
-                                <option value={3}>2박3일</option>
-                                <option value={4}>3박4일</option>
-                                <option value={5}>4박5일</option>
-                            </select>
+                            <strong className="travel-option-value">
+                                {duration === 1 ? "당일치기" : `${duration -1 }박 ${duration}일`}
+                            </strong>
+                            {/* 여행 기간 슬라이더 추가 */}
+                            <input id="travel-duration" className="travel-range" type="range" min={1} max={5} step={1} value={duration} onChange={(e)=> setDuration(Number(e.target.value))}/>
+                            <div className="range-labels">
+                                <span>당일</span>
+                                <span>1박</span>
+                                <span>2박</span>
+                                <span>3박</span>
+                                <span>4박</span>
+                            </div>
                         </div>
                         {/*여행 예산*/}
                         <div className="travel-option-field">
                             <label htmlFor="travel-budget-select">
                                 여행 예산
                             </label>
-                            <select id="travel-budget-select" value={budget} onChange={(e)=> setBudget(Number(e.target.value))}>
-                                <option value={50000}>5만원</option>
-                                <option value={100000}>10만원</option>
-                                <option value={200000}>20만원</option>
-                                <option value={300000}>30만원</option>
-                                <option value={500000}>50만원</option>
-                            </select>
+                            <input  id="travel-budget-select" className="budget-input" type="number"  
+                               min={0} step={1} value={budget} onChange={(e)=> setBudget(Math.max(0, Math.trunc(Number(e.target.value))))}/>
+                            {/* 예산 슬라이더 */}
+                            <input className="travel-range" type="range" min={0} max={1000000} step={10000} value={Math.min(budget, 1000000)} aria-label="여행 예산 조절" onChange={(e) => setBudget(Number(e.target.value))}/>
+                            <div className="range-labels">
+                                <span>0원</span>
+                                <span>50만원</span>
+                                <span>100만원</span>
+                            </div>
+                            <strong className="travel-option-value">
+                                {budget.toLocaleString("ko-KR")}원
+                            </strong>
                         </div>
 
                     </div>
-
+                    {/* 이동수단: 모든 여행 유형에서 선택 */}
+                    <div className="custom-travel-field" style={{ marginTop: 20 }}>
+                        <label id="transport-label">이동 수단</label>
+                        <div role="group" aria-labelledby="transport-label"
+                            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+                            {[
+                                { value: "car", label: "자동차", icon: "🚗" },
+                                { value: "transit", label: "대중교통", icon: "🚌" },
+                                { value: "walk", label: "도보", icon: "🚶" }
+                            ].map((item) => (
+                                <button
+                                    key={item.value}
+                                    type="button"
+                                    aria-pressed={transport === item.value}
+                                    onClick={() => setTransport(item.value)}
+                                    style={{
+                                        padding: "12px 4px",
+                                        border: `1px solid ${transport === item.value ? "#2F5D50" : "#D5DED7"}`,
+                                        borderRadius: 10,
+                                        backgroundColor: transport === item.value ? "#E8F2EB" : "#FFFFFF",
+                                        color: "#123D32",
+                                        fontWeight: transport === item.value ? 700 : 400,
+                                        cursor: "pointer"
+                                    }}
+                                >
+                                    <span aria-hidden="true" style={{ display: "block", fontSize: 22 }}>{item.icon}</span>
+                                    {item.label}
+                                </button>
+                            ))}
+                        </div>
+                    </div>
                 </div>
                 {/* recommend-right 종료 */}
 
@@ -335,39 +396,8 @@ function RecommendForm({
 
                         </div>
 
-
-                        {/* 14-3. 이동수단 */}
-                        <div className="custom-travel-field">
-
-                            <label htmlFor="travel-transport">
-                                이동 수단
-                            </label>
-
-                            <select
-                                id="travel-transport"
-                                value={transport}
-                                onChange={(e) =>
-                                    setTransport(e.target.value)
-                                }
-                            >
-                                <option value="car">
-                                    자동차
-                                </option>
-
-                                <option value="transit">
-                                    대중교통
-                                </option>
-
-                                <option value="walk">
-                                    도보
-                                </option>
-                            </select>
-
-                        </div>
-
                     </div>
                 )}
-
 
                 {/* =================================
                     15. 기분 태그 선택 영역
