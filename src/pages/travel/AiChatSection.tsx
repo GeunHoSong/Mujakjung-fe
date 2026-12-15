@@ -58,6 +58,7 @@ interface Message {
     sender: "user" | "ai";
     text: string;
     recommendation?: RecommendationResponse;
+    transport?: string;
 }
 
 // 6. AI 채팅 컴포넌트
@@ -232,7 +233,8 @@ function AiChatSection({
                 {
                     sender: "ai",
                     text: aiText,
-                    recommendation
+                    recommendation, 
+                    transport: options?.transport
                 }
             ]);
 
@@ -392,10 +394,8 @@ return (
                                             msg.recommendation.itinerary.length > 0 && (
 
                                             <div className="ai-itinerary-map">
-                                                <ItineraryMap
-                                                    itinerary={
-                                                        msg.recommendation.itinerary
-                                                    }
+                                                <ItineraryMap itinerary={msg.recommendation.itinerary}
+                                                transport={msg.transport}
                                                 />
                                             </div>
                                         )}

@@ -1,7 +1,8 @@
 
 import React, { useState } from "react";
 import "./RecommendForm.css";
-
+import PlaceSearch from "./location/PlaceSearch";
+import type { PlaceLocation } from "../types/location";
 /* ==========================================
    1. 부모 컴포넌트에서 전달받는 Props 타입
 ========================================== */
@@ -24,6 +25,10 @@ export interface TravelOptions {
     theme?: string;
     max_distance_km?: number;
     transport?: string;
+
+    // 출발지 목적지 
+    departure?: PlaceLocation;
+    destination?: PlaceLocation;
 }
 
 /* ==========================================
@@ -67,7 +72,7 @@ function RecommendForm({
     ====================================== */
 
     // 여행 카테고리
-    const [selectedCategory, setSelectedCategory] =useState<string>("AI 여행");
+    const [selectedCategory, setSelectedCategory] =useState<string>("AI 맞춤 여행");
 
     // 사용자 여행 요청
     const [query, setQuery] = useState("");
@@ -81,10 +86,14 @@ function RecommendForm({
     const [budget, setBudget] =useState<number>(100000);
 
     // 최대 이동 거리
-    const [maxDistance, setMaxDistance] =useState<number>(20);
+    const [maxDistance, setMaxDistance] =useState<number>(5);
 
     // 이동수단
     const [transport, setTransport] =useState<string>("car");
+    // 출발지 
+    const [departure, setDeparture] = useState<PlaceLocation | null>(null);
+    // 도착지 
+    const [destination , setDestination] = useState<PlaceLocation | null>(null);
 
     /* ======================================
        6. 기분 태그 선택 및 해제 함수
@@ -104,43 +113,45 @@ function RecommendForm({
         const options :TravelOptions ={
             duration,
             budget,
-            theme : selectedCategory === "테마 여행" ? selectedTheme : undefined,
-            max_distance_km: selectedCategory === "맞춤 여행" ? maxDistance : undefined,
-            transport: transport
-        }
-        
+            theme: selectedCategory === "테마 여행"? selectedCategory: undefined,
+            transport,
 
-        // 현재 위치 확인
-        if (latitude == null || longitude == null) {
-            alert("먼저 위치를 확인해 주세요.");
+            // 출발지 밎 목적지 
+            departure: departure ?? undefined,
+            destination: destination ?? undefined
+        };
+
+        // 직접 선택한 출발지 또는 현재 위치 확인
+        if(!departure && (latitude == null || longitude == null)){
+            alert("출발지를 설정 해주세요");
             return;
         }
 
-        // 테마 여행
-        if (selectedCategory === "테마 여행") {
-
-            if (!selectedTheme) {
-                alert("여행 테마를 선택해 주세요.");
+        // 테마 여행 
+        if(selectedCategory === "테마 여행"){
+           // 여행 테마 선택 확인
+            if(!selectedTheme){
+                alert("여행 테마를 선택해주세요");
                 return;
+
             }
-
-            const themeQuery =
-                `${selectedTheme} 테마에 맞는 여행 일정을 추천해 줘. ${query.trim()}`;
-
+            const themeQuery = `${selectedTheme} 테마에 맞는 여행 일정을 추천 해줘 ${query.trim()}`;
             onRecommend(themeQuery, selectedCategory, options);
             return;
         }
 
-        // 사용자 요청 확인
-        if (!query.trim()) {
-            alert("어떤 여행을 원하는지 입력해 주세요.");
+        // AI 맟춤 여행 
+        if(!query.trim()){
+            alert("어떤 여행을 원하는지 입력을 하세요");
             return;
         }
         // 여행 옵션 확인 
-        console.log("선택한 여행 옵션 확인", options)
-        // 부모 컴포넌트에 추천 요청 전달
-        onRecommend(query.trim(), selectedCategory , options);
+        console.log("선택한 여행 옵션 확인", options);
+
+        //  부모 컴포넌트애 추천 하는 요청 전달 
+        onRecommend(query.trim(), selectedCategory, options);
     };
+      
 
     /* ======================================
        8. 여행 추천 화면 JSX
@@ -152,7 +163,7 @@ function RecommendForm({
             {/* 9. 여행 카테고리 선택 탭 */}
             <div className="category-tabs">
 
-                {["AI 여행", "테마 여행", "맞춤 여행"].map(
+                {["AI 맞춤 여행", "테마 여행"].map(
                     (category) => (
                         <button
                             type="button"
@@ -213,41 +224,30 @@ function RecommendForm({
                 <div className="recommend-right">
 
                     {/* 11. 현재 위치 상태 표시 */}
-                    <div className="location-box">
-
-                        {latitude == null || longitude == null ? (
-                            <>
-                                <span className="location-icon">
-                                    📍
-                                </span>
-
-                                <strong>내 위치</strong>
-
-                                <p>위치 확인이 필요해요</p>
-                            </>
-                        ) : (
-                            <>
-                                <span className="location-icon">
-                                    📍
-                                </span>
-
-                                <strong>내 위치</strong>
-
-                                <p>현재 위치를 확인했어요</p>
-                            </>
-                        )}
-
-                        {/* 현재 위치 다시 찾기 버튼 */}
-                        <button
-                            type="button"
-                            className="location-button"
-                            onClick={onFindLocation}
-                        >
-                            현재 위치 찾기
+                    
+                    {/* 출발지 검색 영역*/}
+                    <div className="travel-location-field">
+                        <label >출발지</label>
+                        <PlaceSearch placeholder="출발지는 또는 주소를 입력을 해주세요" onSelect={setDeparture}/>
+                        <button type="button" className="location-button" onClick={()=> {setDeparture(null); onFindLocation();}}>
+                             📍 현재 위치를 출발지로 설정
                         </button>
-
+                        {departure ? (
+                            <p>선택한 출발지 : {departure.name}</p>
+                        ):latitude != null && longitude != null ?(
+                            <p>현재 위치를 출발지로 사용을 합니다</p>
+                        ):(
+                            <p>출발지를 설정해 주세요</p>
+                        )}
                     </div>
-                    {/* location-box 종료 */}
+                    {/*목적지 설정*/}
+                    <div  className="travel-location-field">
+                        <label>목적지</label>
+                        <PlaceSearch placeholder="여행 목적지를 입력해주세요" onSelect={setDestination}/>
+                        {destination && (
+                            <p>선택한 목적지: {destination.name}</p>
+                        )}
+                    </div>
 
                     {/* 여행 기간 및 예산 선택 영역 */}
                     <div className="travel-options">
@@ -365,40 +365,6 @@ function RecommendForm({
                     </div>
                 )}
 
-
-                {/* 14. 맞춤 여행 설정 영역 */}
-                {selectedCategory === "맞춤 여행" && (
-
-                    <div className="custom-travel-section">
-
-                        {/* 14-2. 최대 이동 거리 */}
-                        <div className="custom-travel-field">
-
-                            <label htmlFor="travel-distance">
-                                최대 이동 거리
-                            </label>
-
-                            <strong>
-                                {maxDistance}km
-                            </strong>
-
-                            <input
-                                id="travel-distance"
-                                type="range"
-                                min={1}
-                                max={100}
-                                step={1}
-                                value={maxDistance}
-                                onChange={(e) =>
-                                    setMaxDistance(Number(e.target.value))
-                                }
-                            />
-
-                        </div>
-
-                    </div>
-                )}
-
                 {/* =================================
                     15. 기분 태그 선택 영역
                 ================================= */}
@@ -470,6 +436,6 @@ function RecommendForm({
 
         </div>
     );
-}
 
+}
 export default RecommendForm;

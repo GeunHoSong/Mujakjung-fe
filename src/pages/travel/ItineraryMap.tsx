@@ -1,5 +1,9 @@
 import { useEffect, useRef } from "react";
+import { getCarRoute, getWalkRoute } from "../../services/routeService";
 
+// ==========================================
+// 1. 여행 일정 데이터 타입
+// ==========================================
 interface ItineraryItem {
     place?: string;
     latitude?: number | null;
@@ -17,47 +21,66 @@ interface ItineraryDay {
     courses: ItineraryItem[];
 }
 
-// 지도 컴포넌트에 전달되는 Props 타입
+// 지도 컴포넌트 Props 타입
 interface ItineraryMapProps {
     itinerary: (ItineraryItem | ItineraryDay)[];
+    transport?: string;
 }
 
-function ItineraryMap({ itinerary }: ItineraryMapProps) {
-    console.log(" ItineraryMap 실행됨", itinerary);
+// ==========================================
+// 2. 여행 일정 지도 컴포넌트
+// ==========================================
+function ItineraryMap({
+    itinerary,
+    transport
+}: ItineraryMapProps) {
+
+    console.log("ItineraryMap 실행됨", itinerary);
+    console.log("선택한 교통수단:", transport);
+
     // 지도를 표시할 HTML 영역
     const mapElement = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
+
         const kakaoMap = (window as any).kakao;
+
+        // 지도 정리 및 중복 작업 방지
+        let cancelled = false;
+        const cleanupTasks: (() => void)[] = [];
 
         // 지도 영역과 카카오 지도 API 확인
         if (!mapElement.current || !kakaoMap?.maps) {
-            console.error("카카오 지도 API를 확인할 수 없습니다.");
+            console.error(
+                "카카오 지도 API를 확인할 수 없습니다."
+            );
             return;
         }
 
-        // 카카오 지도 라이브러리 준비 후 실행
+        // ==========================================
+        // 3. 카카오 지도 라이브러리 초기화
+        // ==========================================
         kakaoMap.maps.load(() => {
-            if (!mapElement.current) return;
 
-            // 추천 장소 원본 데이터 확인
+            if (!mapElement.current || cancelled) return;
+
             console.log(
                 "추천 장소 원본 전체:",
                 JSON.stringify(itinerary, null, 2)
             );
 
             // 날짜별 courses를 하나의 장소 목록으로 합치기
-            const courseItems: ItineraryItem[] = itinerary.flatMap(
-                (item) => {
+            const courseItems: ItineraryItem[] =
+                itinerary.flatMap((item) => {
+
                     if ("courses" in item) {
                         return item.courses ?? [];
                     }
 
                     return [item];
-                }
-            );
+                });
 
-            // 위도와 경도가 모두 유효한 장소만 선택
+            // 위도와 경도가 유효한 장소만 선택
             const places = courseItems.filter(
                 (
                     item
@@ -76,103 +99,323 @@ function ItineraryMap({ itinerary }: ItineraryMapProps) {
             console.log("좌표가 확인된 장소:", places);
             console.log("마커 생성 대상 개수:", places.length);
 
-            // 첫 번째 추천 장소를 지도 중심으로 설정
+            // ==========================================
+            // 4. 지도 중심 및 지도 생성
+            // ==========================================
             const firstPlace = places[0];
-
-            console.log("첫 번째 장소:", firstPlace);
 
             const center = firstPlace
                 ? new kakaoMap.maps.LatLng(
-                      firstPlace.latitude,
-                      firstPlace.longitude
-                  )
-                : new kakaoMap.maps.LatLng(37.3949, 126.6340);
-
-            // 실제 지도 생성
-            const map = new kakaoMap.maps.Map(mapElement.current, {
-                center,
-                level: 5,
-            });
-
-            // 여러 장소의 위치를 포함할 영역
-            const bounds = new kakaoMap.maps.LatLngBounds();
-
-            // 좌표가 있는 장소마다 마커 생성
-            places.forEach((item) => {
-                const position = new kakaoMap.maps.LatLng(
-                    item.latitude,
-                    item.longitude
+                    firstPlace.latitude,
+                    firstPlace.longitude
+                )
+                : new kakaoMap.maps.LatLng(
+                    37.3949,
+                    126.6340
                 );
 
-                const marker = new kakaoMap.maps.Marker({
-                    map,
-                    position,
-                });
+            // 실제 지도 생성
+            const map = new kakaoMap.maps.Map(
+                mapElement.current,
+                {
+                    center,
+                    level: 5
+                }
+            );
+
+            // 여러 장소를 포함할 지도 영역
+            const bounds =
+                new kakaoMap.maps.LatLngBounds();
+
+            // ==========================================
+            // 5. 관광지 마커 생성
+            // ==========================================
+            places.forEach((item) => {
+
+                const position =
+                    new kakaoMap.maps.LatLng(
+                        item.latitude,
+                        item.longitude
+                    );
+
+                const marker =
+                    new kakaoMap.maps.Marker({
+                        map,
+                        position
+                    });
 
                 // 마커 위치를 지도 범위에 추가
                 bounds.extend(position);
 
-                // 마커를 클릭하면 장소 이름 표시
-                const infoContent = document.createElement("div");
-                infoContent.style.width= "240px";
-                infoContent.style.maxHeight= "250px";
-                infoContent.style.overflow= "auto";
-                infoContent.style.padding= "14px";
-                infoContent.style.boxSizing= "border-box";
-                infoContent.style.fontSize= "13px";
-                infoContent.style.lineHeight= "1.6";
-                infoContent.style.color= "#1f2937";
-                infoContent.style.backgroundColor= "#ffffff";
-                infoContent.style.wordBreak= "keep-all";
-                // 장소 제목 
-                const title = document.createElement("div")
-                title.textContent = item.place || "추천 장소";
-                title.style.fontSize="16px";
-                title.style.fontWeight= "bold";
-                title.style.marginBottom="8px";
+                // ==========================================
+                // 6. 관광지 상세 정보창
+                // ==========================================
+                const infoContent =
+                    document.createElement("div");
+
+                infoContent.style.width = "240px";
+                infoContent.style.maxHeight = "250px";
+                infoContent.style.overflow = "auto";
+                infoContent.style.padding = "14px";
+                infoContent.style.boxSizing = "border-box";
+                infoContent.style.fontSize = "13px";
+                infoContent.style.lineHeight = "1.6";
+                infoContent.style.color = "#1f2937";
+                infoContent.style.backgroundColor = "#ffffff";
+                infoContent.style.wordBreak = "keep-all";
+
+                // 장소 제목
+                const title =
+                    document.createElement("div");
+
+                title.textContent =
+                    item.place || "추천 장소";
+
+                title.style.fontSize = "16px";
+                title.style.fontWeight = "bold";
+                title.style.marginBottom = "8px";
 
                 infoContent.appendChild(title);
 
-                // 정보가 있으때만 표시 하는 함수 
-                const addInfo  = (lable: string, value?: string| null) => {
-                    if(!value?.trim()) return;
-                    const row = document.createElement("div");
-                    row.style.marginTop="5px";
-                    row.textContent= `${lable} : ${value}`;
-                    infoContent.appendChild(row);
-                }
+                // 정보가 있을 때만 표시
+                const addInfo = (
+                    label: string,
+                    value?: string | null
+                ) => {
 
-                //  장소별 상세 정보 
+                    if (!value?.trim()) return;
+
+                    const row =
+                        document.createElement("div");
+
+                    row.style.marginTop = "5px";
+                    row.textContent = `${label} : ${value}`;
+
+                    infoContent.appendChild(row);
+                };
+
+                // 장소별 상세 정보
                 addInfo("종류", item.category);
                 addInfo("주소", item.address);
-                addInfo("영업 시간" ,   item.time);
+                addInfo("영업 시간", item.time);
                 addInfo("설명", item.description);
                 addInfo("추천 이유", item.recommendation_reason);
 
-                // 정보창 생성 
-                const infoWindow = new kakaoMap.maps.InfoWindow({
-                    content: infoContent,
-                    removable: true,
-                });
+                // 정보창 생성
+                const infoWindow =
+                    new kakaoMap.maps.InfoWindow({
+                        content: infoContent,
+                        removable: true
+                    });
 
-
+                // 마커 클릭 이벤트
+                const handleMarkerClick = () => {
+                    infoWindow.open(map, marker);
+                };
 
                 kakaoMap.maps.event.addListener(
                     marker,
                     "click",
-                    () => {
-                        infoWindow.open(map, marker);
-                    }
+                    handleMarkerClick
                 );
+
+                // 지도 변경 시 기존 마커 정리
+                cleanupTasks.push(() => {
+
+                    kakaoMap.maps.event.removeListener(
+                        marker,
+                        "click",
+                        handleMarkerClick
+                    );
+
+                    infoWindow.close();
+                    marker.setMap(null);
+                });
             });
 
-            // 여러 장소가 있으면 모든 마커가 보이도록 조정
+            // ==========================================
+            // 7. 실제 자동차 이동 경로 표시
+            // ==========================================
+            const drawRoutes = async () => {
+
+                // 날짜별 여행 일정 분리
+                const days = itinerary.some(
+                    (item) => "courses" in item
+                )
+                    ? itinerary.map((item) =>
+                        "courses" in item
+                            ? item.courses ?? []
+                            : [item]
+                    )
+                    : [courseItems];
+
+                // 날짜별 이동 경로 조회
+                for (const day of days) {
+
+                    for (
+                        let i = 0;
+                        i < day.length - 1;
+                        i++
+                    ) {
+
+                        if (cancelled) return;
+
+                        // 현재 장소와 다음 장소
+                        const start = day[i];
+                        const end = day[i + 1];
+
+                        // 좌표 유효성 검사
+                        if (
+                            !start ||
+                            !end ||
+                            typeof start.latitude !== "number" ||
+                            typeof start.longitude !== "number" ||
+                            typeof end.latitude !== "number" ||
+                            typeof end.longitude !== "number" ||
+                            !Number.isFinite(start.latitude) ||
+                            !Number.isFinite(start.longitude) ||
+                            !Number.isFinite(end.latitude) ||
+                            !Number.isFinite(end.longitude)
+                        ) {
+                            continue;
+                        }
+
+                        // 동일한 장소는 경로 조회 생략
+                        if (
+                            start.latitude === end.latitude &&
+                            start.longitude === end.longitude
+                        ) {
+                            continue;
+                        }
+
+                        try {
+
+                            // 출발지 및 목적지 좌표 
+                            const request ={
+                                start_x:start.longitude,
+                                start_y:start.latitude,
+                                end_x: end.longitude,
+                                end_y: end.latitude 
+                            };
+                            // 이동 수단에 따른 경로 API 호출 
+                            const result = transport === "walk"? await getWalkRoute(request) :await getCarRoute(request);
+
+                            if (cancelled) return;
+
+                            // 실제 도로 좌표 변환
+                            const path = result.coordinates.map(
+                                (coordinate) =>
+                                    new kakaoMap.maps.LatLng(
+                                        coordinate.latitude,
+                                        coordinate.longitude
+                                    )
+                            );
+
+                            // 경로 좌표 확인
+                            if (path.length < 2) continue;
+
+                            // 실제 도로 경로 그리기
+                            const polyline =
+                                new kakaoMap.maps.Polyline({
+                                    map,
+                                    path,
+                                    strokeWeight: 5,
+                                    strokeColor: transport === "walk" ? "#2563EB" : "#2F5D50",
+                                    strokeOpacity: 0.9,
+                                    strokeStyle: "solid"
+                                });
+
+                            // 실제 도로 좌표를 지도 범위에 추가
+                            for (const position of path) {
+                                bounds.extend(position);
+                            }
+
+                            // 기존 경로 정리 함수 등록
+                            cleanupTasks.push(() => {
+                                polyline.setMap(null);
+                            });
+
+                            // 경로 조회 결과 확인
+                            console.log(
+                                "자동차 경로 조회 결과:",
+                                result
+                            );
+
+                            console.log(
+                                "출발지:",
+                                start.place
+                            );
+
+                            console.log(
+                                "목적지:",
+                                end.place
+                            );
+
+                            console.log(
+                                "이동 거리:",
+                                result.distance_km,
+                                "km"
+                            );
+
+                            console.log(
+                                "예상 소요 시간:",
+                                result.duration_min,
+                                "분"
+                            );
+
+                            console.log(
+                                "통행료:",
+                                result.toll_fee,
+                                "원"
+                            );
+
+                        } catch (error) {
+
+                            if (cancelled) return;
+
+                            console.error(
+                                "자동차 경로 조회 실패:",
+                                error
+                            );
+                        }
+                    }
+                }
+
+                // 전체 자동차 경로가 보이도록 지도 조정
+                if (!cancelled && places.length > 1) {
+                    map.setBounds(bounds);
+                }
+            };
+
+            // ==========================================
+            // 8. 자동차 선택 시에만 경로 표시
+            // ==========================================
+            if (transport === "car"  || transport === "walk") {
+                void drawRoutes();
+            }
+
+            // 여러 장소가 있으면 지도 범위 조정
             if (places.length > 1) {
                 map.setBounds(bounds);
             }
         });
-    }, [itinerary]);
 
+        // ==========================================
+        // 9. 기존 지도 객체 및 이벤트 정리
+        // ==========================================
+        return () => {
+            cancelled = true;
+
+            cleanupTasks.forEach((cleanup) => {
+                cleanup();
+            });
+        };
+
+    }, [itinerary, transport]);
+
+    // ==========================================
+    // 10. 지도 화면
+    // ==========================================
     return (
         <div
             ref={mapElement}
@@ -181,7 +424,7 @@ function ItineraryMap({ itinerary }: ItineraryMapProps) {
                 height: "320px",
                 marginTop: "16px",
                 borderRadius: "12px",
-                overflow: "hidden",
+                overflow: "hidden"
             }}
         />
     );
