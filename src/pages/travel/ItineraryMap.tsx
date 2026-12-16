@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef , useState } from "react";
 import { getCarRoute, getWalkRoute } from "../../services/routeService";
 
 // ==========================================
@@ -25,6 +25,15 @@ interface ItineraryDay {
 interface ItineraryMapProps {
     itinerary: (ItineraryItem | ItineraryDay)[];
     transport?: string;
+    departure?: DepartureLocation;
+}
+// 출발지 데이터 타입 
+interface DepartureLocation{
+    name: string;
+    latitude: number;
+    longitude: number;
+    address?: string | null;
+
 }
 
 // ==========================================
@@ -32,17 +41,40 @@ interface ItineraryMapProps {
 // ==========================================
 function ItineraryMap({
     itinerary,
-    transport
+    transport, 
+    departure
 }: ItineraryMapProps) {
+    console.log("선택한 출발지", departure)
 
     console.log("ItineraryMap 실행됨", itinerary);
     console.log("선택한 교통수단:", transport);
 
     // 지도를 표시할 HTML 영역
     const mapElement = useRef<HTMLDivElement>(null);
+    // 총 이동 거리 
+    const [totalDistance, setTotalDistance] = useState(0);
+
+    // 총 예산 이동 계산(분)
+    const [totalDuration , setTotalDuration]= useState(0);
+
+    // 총 예산 통행료
+    const [totalTollFee, setTotalTollFee] = useState(0);
+    // 경로 조회 실패 구간 수 
+    const [failedRoutes, setFailedRoutes] = useState(0);
+    // 이동 경로 조회 진행 상태 
+    const [routerLoading, setRouterLoading] = useState(false);
+    // 통행료 정보 누락 여부
+    const [tollFeeMissing, setTollFeeMissing] = useState(false);
+    // 경로 조회 성공 구간 수
+    const [successfulRoutes, setSuccessfulRoutes] = useState(0);
 
     useEffect(() => {
-
+        setRouterLoading(false);
+        setTotalDistance(0);
+        setTotalDuration(0);
+        setTotalTollFee(0);
+        setFailedRoutes(0);
+        setSuccessfulRoutes(0);
         const kakaoMap = (window as any).kakao;
 
         // 지도 정리 및 중복 작업 방지
@@ -126,8 +158,60 @@ function ItineraryMap({
             // 여러 장소를 포함할 지도 영역
             const bounds =
                 new kakaoMap.maps.LatLngBounds();
+            // 4-1 사용자 지점 출발지 마커 생성 
+            if (
+                departure && Number.isFinite(departure.latitude) &&
+                Number.isFinite(departure.longitude)
+            ){
+                // 출발지 좌표 생성 
+                const departurePosition = new kakaoMap.maps.LatLng(
+                    departure.latitude, 
+                    departure.longitude
+                );
+                // 출발지 마커 생성
+                const departureMarker = new kakaoMap.maps.Marker({
+                    map, 
+                    position: departurePosition,
+                    title: `출발지: ${departure.name}`
+                });
+                // 출발지 정보창 생성
+                const departureContent= document.createElement("div");
+                departureContent.style.padding= "12px";
+                departureContent.style.fontWeight = "bold";
+                departureContent.textContent= `출발지: ${departure.name}`;
+                const departureInfoWindow = new kakaoMap.maps.InfoWindow({
+                    content: departureContent,
+                    removable: true
+                })
+                // 출발지 마커 클릭 이벤트
+                const handleDepartureClick = ()=> {
+                    departureInfoWindow.open(
+                        map,
+                        departureMarker
+                    );
+                };
 
-            // ==========================================
+                kakaoMap.maps.event.addListener (
+                    departureMarker,
+                    "click",
+                    handleDepartureClick
+                )
+                // 출발지를 지도 범위에 추가
+                bounds.extend(departurePosition)
+                // 지도 변경 시 출발지 마커 정리
+                cleanupTasks.push(()=>{
+                    kakaoMap.maps.event.removeListener(
+                        departureMarker,
+                        "click",
+                        handleDepartureClick
+                    );
+                    departureInfoWindow.close();
+                    departureMarker.setMap(null);
+                })
+
+            }
+            //
+            //  ==========================================
             // 5. 관광지 마커 생성
             // ==========================================
             places.forEach((item) => {
@@ -237,6 +321,23 @@ function ItineraryMap({
             // 7. 실제 자동차 이동 경로 표시
             // ==========================================
             const drawRoutes = async () => {
+                // 경로 조회 시작 
+                setRouterLoading(true);
+                // 전체 이동 거리 누적(km)
+               let distanceSum = 0;
+               // 전체 예상 이동 시간 누적 (분)
+               let durationSum = 0;
+               // 전체 예상 통행료 누적(원)
+               let tollFeeSum = 0;
+
+               // 경로 조회 실패 횟수 
+               let failedCount= 0;
+               let successCount= 0;
+
+
+               let missingTollFee = false;
+               
+
 
                 // 날짜별 여행 일정 분리
                 const days = itinerary.some(
@@ -248,6 +349,22 @@ function ItineraryMap({
                             : [item]
                     )
                     : [courseItems];
+                    // 사용자 지점 출발지를 첫날 이동 경로의 추가 
+                    if(
+                        departure && Number.isFinite(departure.latitude) &&
+                        Number.isFinite(departure.longitude)&& 
+                        days.length> 0
+                    ){
+                        days[0] =[{
+                            place: departure.name,
+                            latitude: departure.latitude,
+                            longitude: departure.longitude,
+                            address: departure.address,
+                            category: "출발지"
+                        },
+                        ...days[0]
+                    ]
+                    }
 
                 // 날짜별 이동 경로 조회
                 for (const day of days) {
@@ -277,6 +394,7 @@ function ItineraryMap({
                             !Number.isFinite(end.latitude) ||
                             !Number.isFinite(end.longitude)
                         ) {
+                            failedCount++;
                             continue;
                         }
 
@@ -301,6 +419,7 @@ function ItineraryMap({
                             const result = transport === "walk"? await getWalkRoute(request) :await getCarRoute(request);
 
                             if (cancelled) return;
+                          
 
                             // 실제 도로 좌표 변환
                             const path = result.coordinates.map(
@@ -312,7 +431,27 @@ function ItineraryMap({
                             );
 
                             // 경로 좌표 확인
-                            if (path.length < 2) continue;
+                            if (path.length < 2){
+                                // 유효하지 않은 경로는 실패 처리 
+                                failedCount++;
+                                continue;
+                            }
+                              // 구간별 이동거리 누적 
+                            distanceSum += result.distance_km;
+                            // 구간별 예상 이동 시간 누적 
+                            durationSum += result.duration_min;
+                            // 통행료 정보 확인 및 합산
+                            if(transport === "car"){
+                                if(
+                                    typeof result.toll_fee === "number" &&
+                                    Number.isFinite(result.toll_fee)
+                                ){
+                                    tollFeeSum += result.toll_fee;
+                                }else {
+                                    missingTollFee= true;
+                                }
+                            }
+                        
 
                             // 실제 도로 경로 그리기
                             const polyline =
@@ -334,6 +473,7 @@ function ItineraryMap({
                             cleanupTasks.push(() => {
                                 polyline.setMap(null);
                             });
+                            successCount++;
 
                             // 경로 조회 결과 확인
                             console.log(
@@ -372,6 +512,8 @@ function ItineraryMap({
                         } catch (error) {
 
                             if (cancelled) return;
+                            // 경로 조회  실패 횟수 증가 
+                            failedCount ++ ;
 
                             console.error(
                                 "자동차 경로 조회 실패:",
@@ -380,10 +522,20 @@ function ItineraryMap({
                         }
                     }
                 }
+                // 최종 이동 정보 상태 저장 
+                if(!cancelled){
+                    setTotalDistance(distanceSum);
+                    setTotalDuration(durationSum);
+                    setTotalTollFee(tollFeeSum);
+                    setFailedRoutes(failedCount);
+                    setSuccessfulRoutes(successCount);
+                    // 경로 조회 완료 
+                    setRouterLoading(false);
+                }
 
                 // 전체 자동차 경로가 보이도록 지도 조정
-                if (!cancelled && places.length > 1) {
-                    map.setBounds(bounds);
+                if (!cancelled && !bounds.isEmpty()){
+                    map.setBounds(bounds)
                 }
             };
 
@@ -395,7 +547,7 @@ function ItineraryMap({
             }
 
             // 여러 장소가 있으면 지도 범위 조정
-            if (places.length > 1) {
+            if (!bounds.isEmpty()) {
                 map.setBounds(bounds);
             }
         });
@@ -411,12 +563,13 @@ function ItineraryMap({
             });
         };
 
-    }, [itinerary, transport]);
+    }, [itinerary, transport, departure]);
 
     // ==========================================
     // 10. 지도 화면
     // ==========================================
     return (
+        <>
         <div
             ref={mapElement}
             style={{
@@ -427,6 +580,46 @@ function ItineraryMap({
                 overflow: "hidden"
             }}
         />
+        {/* 여헹 이동 정보*/}
+        {(transport === "car" || transport === "walk")&& (
+            <div className="route-summary">
+                <h3>여행 이동 정보</h3>
+                {routerLoading? (
+                    <p>실제 이동 경로를 계산하고 있습니다....</p>
+                ): successfulRoutes> 0 ?(
+                    <>
+                    <p>
+                        이동 거리 : {totalDistance.toFixed(1)}km
+                    </p>
+                    <p>
+                        예상 이동 시간:
+                        {Math.floor(totalDuration/ 60)} 시간 {""}
+                        {Math.round(totalDuration % 60)}분
+                    </p>
+                    {transport === "car" && (
+                        <p>
+                            예상 통행료:
+                            {totalTollFee.toLocaleString()}원
+                            {tollFeeMissing && "(일부 정보 누락)"}
+                        </p>
+                    )}
+                    {failedRoutes > 0 && (
+                        <p>
+                            일부 이동 경로({failedRoutes}개)를 조회하지 못했습니다.
+                        </p>
+                    )}
+                    <small>
+                        조회된 이동 구간 기존이며 복귀 경로는 포함 되지 않습니다.
+                    </small>
+                    </>
+                ):(
+                    <p>조회된 이동 경로가 없습니다</p>
+                )}
+
+            </div>
+        )}
+        </>
+
     );
 }
 

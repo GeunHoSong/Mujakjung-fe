@@ -4,7 +4,7 @@
    ========================================= */
 .recommend-card {
     width: 100%;
-    max-width: 1200px; /* 카드의 최대 너비 */
+    max-width: none; /* 카드의 최대 너비 */
     margin: 0 auto; /* 좌우 가운데 정렬 */
     padding: 32px; /* 카드 내부 여백 */
     box-sizing: border-box;
@@ -96,7 +96,7 @@
    ========================================= */
 .recommend-input {
     width: 100%;
-    min-height: 120px;
+    min-height: 280px;
     padding: 14px 16px;
 
     border: 1px solid #D5DED7;

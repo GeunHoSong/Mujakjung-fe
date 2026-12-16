@@ -1,6 +1,7 @@
 import { useSearchParams } from "react-router-dom";
 import TravelCard from "../../components/TravelCard";
 import { useState, useEffect, useMemo } from "react";
+
 const API_URL = import.meta.env.VITE_API_URL;
 const AI_URL = import.meta.env.VITE_AI_URL;
 
@@ -33,6 +34,7 @@ function Search() {
   const [places, setPlaces] = useState<TravelData[]>([]);
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [hiddenTours, setHiddenTours] = useState<HiddenTour[]>([]);
+
 
   /**
    * 3. 백엔드 API 연동 (useEffect)

@@ -59,6 +59,13 @@ interface Message {
     text: string;
     recommendation?: RecommendationResponse;
     transport?: string;
+    // 출발지 정보 
+    departure?:{
+        name: string;
+        latitude: number;
+        longitude: number;
+        address?: string | null;
+    }
 }
 
 // 6. AI 채팅 컴포넌트
@@ -116,12 +123,16 @@ function AiChatSection({
     // 11. AI 대화와 여행 장소 추천 요청
     const handleSendToAI = async (userQuery: string, options:TravelOptions | null = travelOptions) => {
     if (loading) return;
+    // 직접 선택한 출발지를 우선 사용 
+    const departureLatitude =  options?.departure?.latitude ?? latitude
 
-    if (latitude == null || longitude == null) {
-        alert("현재 위치를 확인할 수 없어요. 위치 권한을 확인해 주세요.");
+    const departurLongitude = options?.departure?.longitude ?? longitude
+    // 출발지 좌표 확인 
+    if(departureLatitude == null || departurLongitude == null){
+        alert("출발지를 결정 해주세요");
         return;
-    }
 
+    }
     const tags = selectedTags;
 
     if (!userQuery.trim()) return;
@@ -139,7 +150,10 @@ function AiChatSection({
 
     // 일반 AI 답변에 위치와 선호 태그 전달
     const enhancedMessage =
-    `[현재 위치 정보: 위도 ${latitude}, 경도 ${longitude}]\n` +
+    `출발지:${options?.departure?.name ?? "현재 위치"}\n` +
+    `출발지 위도: ${departureLatitude}\n `+
+    `출발지 경도 ${departurLongitude}\n` +
+    `목적지: ${options?.destination?.name ?? "AI 자동 추천"}\n` +
     `선호 태그: ${tags.length ? tags.join(", ") : "특별한 태그 없음"}\n` +
     `여행 기간: ${duration}일\n` +
     `여행 예산: ${options?.budget ?? "미지정"}\n` +
@@ -167,8 +181,11 @@ function AiChatSection({
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
-                        latitude,
-                        longitude,
+                        latitude: departureLatitude,
+                        longitude: departurLongitude,
+                        //출발지 밎 목적지 
+                        departure: options?.departure?.name,
+                        destination: options?.destination?.name,
                         tags,
                         query: userQuery,
                         duration, 
@@ -234,7 +251,14 @@ function AiChatSection({
                     sender: "ai",
                     text: aiText,
                     recommendation, 
-                    transport: options?.transport
+                    transport: options?.transport,
+                    // 출발지 정보 저장 
+                    departure: {
+                        name: options?.departure?.name ?? "현재 위치",
+                        latitude: departureLatitude,
+                        longitude: departurLongitude,
+                        address: options?.departure?.address ?? null
+                    }
                 }
             ]);
 
@@ -257,23 +281,31 @@ function AiChatSection({
     query: string,
     category: string,
     options: TravelOptions
-    ) => {
-        if (!query.trim()) return;
+) => {
+    if (!query.trim()) return;
 
-        if (latitude == null || longitude == null) {
-            alert("먼저 위치를 확인해 주세요");
+    // 직접 선택한 출발지 또는 현재 위치 확인
+    if (
+        (options.departure?.latitude ?? latitude) == null ||
+        (options.departure?.longitude ?? longitude) == null
+    ) {
+        alert("출발지를 설정해 주세요.");
         return;
     }
-    // 여행 옵션 전달확인  
-    console.log("RecommendForm에서 받은 여행 옵션:", options)
+
+    // 여행 옵션 전달 확인
+    console.log("RecommendForm에서 받은 여행 옵션:", options);
 
     // 여행 옵션 저장
     setTravelOptions(options);
 
+    // AI 채팅창 열기
     setIsCharOpen(true);
 
+    // 여행 유형과 사용자 요청 전달
     const enhancedQuery = `[여행 유형: ${category}]\n${query}`;
 
+    // AI 여행 추천 요청
     void handleSendToAI(enhancedQuery, options);
 };
 
@@ -396,6 +428,7 @@ return (
                                             <div className="ai-itinerary-map">
                                                 <ItineraryMap itinerary={msg.recommendation.itinerary}
                                                 transport={msg.transport}
+                                                departure={msg.departure}
                                                 />
                                             </div>
                                         )}
@@ -556,7 +589,7 @@ return (
                     <div ref={messageEndRef} />
 
                 </div>
-
+const handleRecommend
 
                 {/* =====================================
                     14. 사용자 메시지 입력 폼
