@@ -186,6 +186,10 @@ function AiChatSection({
                         //출발지 밎 목적지 
                         departure: options?.departure?.name,
                         destination: options?.destination?.name,
+                        // 목적지 주소 및 좌표 
+                        destination_address: options?.destination?.address,
+                        destination_latitude: options?.destination?.latitude,
+                        destination_longitude: options?.destination?.longitude,
                         tags,
                         query: userQuery,
                         duration, 
@@ -278,10 +282,10 @@ function AiChatSection({
         }
     };
     const handleRecommend = (
-    query: string,
-    category: string,
-    options: TravelOptions
-) => {
+        query: string,
+        category: string,
+        options: TravelOptions
+    ) => {
     if (!query.trim()) return;
 
     // 직접 선택한 출발지 또는 현재 위치 확인
@@ -589,7 +593,7 @@ return (
                     <div ref={messageEndRef} />
 
                 </div>
-const handleRecommend
+
 
                 {/* =====================================
                     14. 사용자 메시지 입력 폼
