@@ -474,3 +474,90 @@
         grid-template-columns: 1fr;
     }
 }
+
+/*감정 키워드 선택 영역*/
+.emotion-section {
+    margin: 24px 0;
+    padding: 20px;
+    background-color: #F5F8F5;
+    border: 1px solid #D5DED7;
+    border-radius: 16px;
+}
+.emotion-section h3 {
+    margin: 0 0  8px;
+    font-size: 17px;
+    color: #123D32;
+}
+.emotion-description{
+    margin: 0 0 16px;
+    font-size: 14px;
+    color: #6B7280;
+}
+/* 상위 감정 버튼 목록 */
+.emotion-category-list{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+/* 상위 감정 버튼 */
+.emotion-category-btn{
+    padding: 10px 20px;
+    border: 1px solid #D5DED7;
+    border-radius:  24px;
+    background-color: #FFFFFF;
+    color: #123D32;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+/* 상위 감정 선택 상태 */
+.emotion-category-btn.active{
+    background-color: #2F5D50;
+    border-color:#2F5D50 ;
+    font-weight: 600;
+    color: #FFFFFF;
+}
+/* 마우스 효과 */
+.emotion-category-btn:hover{
+    border-color: #2F5D50;
+}
+
+/*세부 감정 목록*/
+.emotion-detail-list{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #D5DED7;
+}
+/* 세부 감정 제목 */
+.emotion-detail-list h4 {
+    width: 100%;
+    margin: 0 0 4px;
+    font-size: 14px;
+    color: #123D32;
+}
+/* 세부 감정 버튼 */
+.emotion-detail-btn {
+    padding:8px 16px;
+    border: 1px solid #D5DED7;
+    border-radius: 20px;
+    background-color: #FFFFFF;
+    color: #4B5563;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+/* 세부 감정 선택 상태 */
+.emotion-detail-btn.active{
+    background-color: #E8F2EB;
+    border-color: #2F5D50;
+    color: #123D32;
+    font-weight: 600;
+}
+/* 마우스 효과 */
+.emotion-detail-btn:hover {
+    border-color: #2F5D50;
+}
+

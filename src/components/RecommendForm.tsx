@@ -1,11 +1,11 @@
 
-import React, { useState } from "react";
+import React, { useState , useEffect, use } from "react";
 import "./RecommendForm.css";
 import PlaceSearch from "./location/PlaceSearch";
 import type { PlaceLocation } from "../types/location";
-/* ==========================================
-   1. 부모 컴포넌트에서 전달받는 Props 타입
-========================================== */
+import { getEmotionLabls } from "../services/emotionService";
+import type { EmotionLabels } from "../types/emotion";
+/*1. 부모 컴포넌트에서 전달받는 Props 타입 */
 interface RecommendFormProps {
     latitude: number | null;
     longitude: number | null;
@@ -31,9 +31,7 @@ export interface TravelOptions {
     destination?: PlaceLocation;
 }
 
-/* ==========================================
-   2. 기분별 장소 태그 목록
-========================================== */
+/* 2. 기분별 장소 태그 목록 */
 const MOOD_TAGS = [
     "조용한 곳",
     "출발 하기 좋은 곳",
@@ -43,9 +41,7 @@ const MOOD_TAGS = [
     "빠르게 먹는"
 ];
 
-/* ==========================================
-   3. 테마 여행 카테고리 목록
-========================================== */
+/* 3. 테마 여행 카테고리 목록 */
 const THEME_TAGS = [
     "힐링·휴식",
     "맛집 투어",
@@ -55,9 +51,7 @@ const THEME_TAGS = [
     "야경 명소"
 ];
 
-/* ==========================================
-   4. 여행 추천 입력 컴포넌트
-========================================== */
+/* 4. 여행 추천 입력 컴포넌트 */
 function RecommendForm({
     latitude,
     longitude,
@@ -67,9 +61,7 @@ function RecommendForm({
     onRecommend
 }: RecommendFormProps) {
 
-    /* ======================================
-       5. useState 상태 관리
-    ====================================== */
+    /* 5. useState 상태 관리*/
 
     // 여행 카테고리
     const [selectedCategory, setSelectedCategory] =useState<string>("AI 맞춤 여행");
@@ -94,10 +86,42 @@ function RecommendForm({
     const [departure, setDeparture] = useState<PlaceLocation | null>(null);
     // 도착지 
     const [destination , setDestination] = useState<PlaceLocation | null>(null);
+    // 감정 키워드 목록 
+    const [emotionLabels, setEmotionLabels] = useState<EmotionLabels>({});
+    // 현재 선택한 상위 감정 
+    const [activeEmotionCategory, setActiveEmotionCategory] = useState<string | null >(null);
+    // 선택한 세부 감정 코드 목록 
+    const [selectedEmotions, setSelectedEmotions] = useState<string[]>([]);
 
-    /* ======================================
-       6. 기분 태그 선택 및 해제 함수
-    ====================================== */
+    // 감정 목록 로딩 상태 
+    const [emotionLoading, setEmotionLoading] = useState(false);
+
+    // 감정 목록 조회 오류 
+    const [emotionError, setEmotionError] = useState("");
+
+    // 감정 기워드 목록 불러오기 
+    useEffect(()=>{
+        async function loadEmotions() {
+            // 로딩 시작 밎 기존 오류 초기화 
+            setEmotionLoading(true);
+            setEmotionError("");
+            try{
+                // fastApi 감정 목록 조회 
+                const labels = await getEmotionLabls();
+                // 조회할 감정 데이터 조회 
+                setEmotionLabels(labels);
+            }catch (error){
+                console.error("김정 목록 조회 오류", error);
+                setEmotionError("감정 목록을 불러오지 못했습니다");
+            }finally{
+                setEmotionLoading(false)
+            }
+        }
+        loadEmotions();
+    
+    },[]);
+
+    /* 6. 기분 태그 선택 및 해제 함수 */
     const toggleTag = (tag: string) => {
         setSelectedTags((prev: string[]) =>
             prev.includes(tag)
@@ -105,10 +129,16 @@ function RecommendForm({
                 : [...prev, tag]
         );
     };
+    // 상위 감정 선택 및 펼치기
+    const toggleEmotionCategory = (category: string) => {
+        setActiveEmotionCategory((prev)=> prev === category ? null : category);
+    };
+    // 세부 감정 선택 및 해제
+    const toggleEmotion = (code:  string) => {
+        setSelectedEmotions((prve)=> prve.includes(code)? prve.filter((item)=> item != code) : [...prve , code])
+    }
 
-    /* ======================================
-       7. AI 여행 추천 버튼 클릭 함수
-    ====================================== */
+    /* 7. AI 여행 추천 버튼 클릭 함수 */
     const handleRecommend = () => {
         const options :TravelOptions ={
             duration,
@@ -153,9 +183,7 @@ function RecommendForm({
     };
       
 
-    /* ======================================
-       8. 여행 추천 화면 JSX
-    ====================================== */
+    /* 8. 여행 추천 화면 JSX */
 
     return (
         <div className="recommend-card">
@@ -182,9 +210,7 @@ function RecommendForm({
 
             </div>
 
-            {/* =================================
-                10. 여행 요청 및 조건 좌우 배치
-            ================================= */}
+            {/*10. 여행 요청 및 조건 좌우 배치*/}
 
             <div className="recommend-layout">
 
@@ -321,18 +347,60 @@ function RecommendForm({
                         </div>
                     </div>
                 </div>
-                {/* recommend-right 종료 */}
-
+                {/* recommend-right 종료 */}\
             </div>
             {/* recommend-layout 종료 */}
-
-
-            {/* =================================
-                12. 사용자 여행 조건 입력 영역
-            ================================= */}
-
+            {/*12. 사용자 여행 조건 입력 영역 */}
             <div>
+                {/* AI 맞춤 여행 감정 키워드 */}
+                {selectedCategory === "AI 맞춤 여행" && (
+                    <div className="emotion-section">
+                        <h3>지금 어떤 기분인가요?</h3>
+                        <p className="emotion-description">
+                            현재 느끼고 있는 감정을 선택해 주세요.
+                        </p>
+                        {emotionLoading && (
+                            <p>감정 목록을 불러오는 중입니다</p>
+                        )}
+                        {/*오류 메세지*/}
+                        {emotionError && (
+                            <p className="emotion-error">
+                                {emotionError}
+                            </p>
+                        )}
+                        {/* 상위 감정 목록 */}
+                        <div className="emotion-category-list">
+                            {Object .entries(emotionLabels).map(
+                                ([code , category]) => (
+                                    <button key={code} type="button" className={`emotion-category-btn ${
+                                        activeEmotionCategory === code? "active" : ""
+                                    }`} onClick={()=> toggleEmotionCategory(code)}> {category.name}</button>
+                                )
+                            )}
 
+                        </div>
+                            {/* 세부 감정 목록 */}
+                            {activeEmotionCategory && (
+                                emotionLabels[activeEmotionCategory] && (
+                                    <div className="emotion-detail-btn">
+                                        <h4>세부 감정을 선택해 주세요.</h4>
+                                        {emotionLabels[activeEmotionCategory].emotions.map(
+                                            (emotion)=> (
+                                                <button key={emotion.code} type="button" className={`emotion-detail-btn ${
+                                                    selectedEmotions.includes(emotion.code)? "active": "" 
+                                                }`} aria-pressed ={
+                                                    selectedEmotions.includes(emotion.code)
+                                                } onClick={()=> toggleEmotion(emotion.code)}>
+                                                    {emotion.name}
+                                                </button>
+                                            )
+                                        )}
+
+                                    </div>
+                                )
+                            )}
+                    </div>
+                )}
                 {/* 13. 테마 여행 선택 영역 */}
                 {selectedCategory === "테마 여행" && (
 
@@ -365,12 +433,8 @@ function RecommendForm({
                     </div>
                 )}
 
-                {/* =================================
-                    15. 기분 태그 선택 영역
-                ================================= */}
-
+                {/* 15. 기분 태그 선택 영역 */}
                 <div style={{ marginBottom: "20px" }}>
-
                     <label style={{display: "block",fontWeight: "bold",marginBottom: "10px",color: "#374151",fontSize: "15px"}}>
                         지금 어떤 느낌의 장소를 원해?
                     </label>
