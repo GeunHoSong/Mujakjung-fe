@@ -5,6 +5,7 @@ import PlaceSearch from "./location/PlaceSearch";
 import type { PlaceLocation } from "../types/location";
 import { getEmotionLabls } from "../services/emotionService";
 import type { EmotionLabels } from "../types/emotion";
+import ThemeTravelFrom from "./travel/ThemeTravelForm";
 /*1. 부모 컴포넌트에서 전달받는 Props 타입 */
 interface RecommendFormProps {
     latitude: number | null;
@@ -41,16 +42,6 @@ const MOOD_TAGS = [
     "빠르게 먹는"
 ];
 
-/* 3. 테마 여행 카테고리 목록 */
-const THEME_TAGS = [
-    "힐링·휴식",
-    "맛집 투어",
-    "자연 여행",
-    "문화·역사",
-    "액티비티",
-    "야경 명소"
-];
-
 /* 4. 여행 추천 입력 컴포넌트 */
 function RecommendForm({
     latitude,
@@ -71,7 +62,9 @@ function RecommendForm({
 
     // 선택한 여행 테마
     const [selectedTheme, setSelectedTheme] =useState<string>("");
-    // 여행 기간 
+    // 선택한 세부 여행 키워드 목록
+    const [selectedKeywords , setSelectedKeywords] = useState<string[]>([]);
+     // 여행 기간 
     const [duration, setDuration] = useState<number>(1);
 
     // 여행 예산
@@ -143,7 +136,7 @@ function RecommendForm({
         const options :TravelOptions ={
             duration,
             budget,
-            theme: selectedCategory === "테마 여행"? selectedCategory: undefined,
+            theme: selectedCategory === "테마 여행"? selectedTheme: undefined,
             transport,
 
             // 출발지 밎 목적지 
@@ -216,32 +209,25 @@ function RecommendForm({
 
                 {/* 10-1. 왼쪽 여행 요청 영역 */}
                 <div className="recommend-left">
-
-                    <label
-                        htmlFor="travel-query"
-                        className="query-label"
-                    >
-                        어떤 여행을 떠나고 싶나요?
-                    </label>
-
-                    <p className="query-description">
-                        원하는 여행을 자유롭게 이야기해 주세요.
-                    </p>
-
-                    <textarea
-                        id="travel-query"
-                        className="recommend-input"
-                        value={query}
-                        maxLength={500}
-                        onChange={(e) => setQuery(e.target.value)}
-                        placeholder="예) 요즘 일이 너무 힘들어요. 혼자 조용히 쉴 수 있는 바닷가로 여행을 가고 싶어요."
-                    />
-
-                    {/* 입력 글자 수 */}
-                    <div className="query-count">
-                        {query.length}/500
-                    </div>
-
+                     
+                    {selectedCategory === "AI 맞춤 여행" ? (
+                        <>
+                            <label htmlFor="travel-query" className="query-label">
+                                어떤 여행을 떠나고 싶나요?
+                            </label>
+                            <p className="query-description">
+                                원하는 여행을 자유롭게 이야기 해주세요.
+                            </p>
+                            <textarea id="travel-query"className="recommend-input"value={query}maxLength={500}onChange={(e) => setQuery(e.target.value)}
+                                placeholder="예) 요즘 일이 너무 힘들어요. 혼자 조용히 쉴 수 있는 바닷가로 여행을 가고 싶어요."
+                            />
+                            <div className="query-count">
+                                {query.length}/500
+                            </div>
+                        </>
+                    ):(
+                        <ThemeTravelFrom selectedTheme={selectedTheme} setSelectedTheme={setSelectedTheme} selectedKeywords={selectedKeywords} setSelectedKeywords={setSelectedKeywords}/>
+                    )}
                 </div>
                 {/* recommend-left 종료 */}
 
@@ -347,7 +333,7 @@ function RecommendForm({
                         </div>
                     </div>
                 </div>
-                {/* recommend-right 종료 */}\
+                {/* recommend-right 종료 */}
             </div>
             {/* recommend-layout 종료 */}
             {/*12. 사용자 여행 조건 입력 영역 */}
@@ -401,91 +387,6 @@ function RecommendForm({
                             )}
                     </div>
                 )}
-                {/* 13. 테마 여행 선택 영역 */}
-                {selectedCategory === "테마 여행" && (
-
-                    <div className="theme-travel-section">
-
-                        <h3>
-                            어떤 테마로 여행을 하고 싶어요?
-                        </h3>
-
-                        <div className="theme-list">
-
-                            {THEME_TAGS.map((theme) => (
-
-                                <button
-                                    type="button"
-                                    key={theme}
-                                    onClick={() => setSelectedTheme(theme)}
-                                    className={
-                                        selectedTheme === theme
-                                            ? "theme_button active"
-                                            : "theme_button"
-                                    }
-                                >
-                                    {theme}
-                                </button>
-
-                            ))}
-
-                        </div>
-                    </div>
-                )}
-
-                {/* 15. 기분 태그 선택 영역 */}
-                <div style={{ marginBottom: "20px" }}>
-                    <label style={{display: "block",fontWeight: "bold",marginBottom: "10px",color: "#374151",fontSize: "15px"}}>
-                        지금 어떤 느낌의 장소를 원해?
-                    </label>
-
-                    <div style={{display: "flex",flexWrap: "wrap",gap: "8px"}}>
-
-                        {MOOD_TAGS.map((tag) => {
-
-                            const isSelected =
-                                selectedTags.includes(tag);
-
-                            return (
-                                <button
-                                    type="button"
-                                    key={tag}
-                                    onClick={() => toggleTag(tag)}
-                                    style={{
-                                        padding: "8px 14px",
-                                        borderRadius: "20px",
-
-                                        border: isSelected
-                                            ? "2px solid #2563eb"
-                                            : "1px solid #d1d5db",
-
-                                        backgroundColor: isSelected
-                                            ? "#eff6ff"
-                                            : "#ffffff",
-
-                                        color: isSelected
-                                            ? "#2563eb"
-                                            : "#4b5563",
-
-                                        cursor: "pointer",
-
-                                        fontWeight: isSelected
-                                            ? "bold"
-                                            : "normal",
-
-                                        fontSize: "14px",
-                                        transition: "all 0.2s ease"
-                                    }}
-                                >
-                                    #{tag}
-                                </button>
-                            );
-                        })}
-
-                    </div>
-                </div>
-
-
                 {/* 16. AI 여행 추천 실행 버튼 */}
                 <button
                     type="button"

@@ -315,10 +315,10 @@
 
 /*선택한 테마버튼 */
 .theme_button.active {
-    background-color: #2563eb;
+    background-color: #2F5D50;
     color: #ffffff;
-    border-color: #2563eb;
-    font-weight: bold;
+    border-color: #2F5D50;
+    font-weight: 600;
 }
 
 /* 15. 여행 요청 및 조건 좌우 배치 */
@@ -560,4 +560,63 @@
 .emotion-detail-btn:hover {
     border-color: #2F5D50;
 }
+/* 18. 테마 여행 선택 영역*/
+/* 상위 테마 버튼 목록 */
+.theme-list{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-content: flex-start;
+}
+/* 테마 버튼 마우스 효과 */
+.theme_button:hover{
+    border-color: #2F5D50;
+}
+
+/* 세부 여행 키워드 목록 */
+.theme-keyword-list{
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 16px;
+    border-top: 1px solid #D5DED7;
+}
+/* 세부 여행 키워드 제목 */
+.theme-keyword-list h4 {
+    width: 100%;
+    margin: 0 0 8px;
+    font-size: 15px;
+    color: #123D32;
+}
+/* 세부 여행 키워드 버튼 */
+.theme-keyword-list .theme_button{
+    padding: 8px 16px;
+}
+/* 세부 여행 키워드 선택 상태 */
+.theme-keyword-list .theme_button.active{
+    background-color: #E8F2EB;
+    border-color: #2F5D50;
+    color: #123D32;
+}
+/* 여행 테마 제목 */
+.theme-title {
+    width: 100%;
+    margin: 0;
+    font-size: 17px;
+    font-weight: 700;
+    color: #123D32;
+}
+
+/* 여행 테마 안내 문구 */
+.theme-description{
+    width: 100%;
+    margin: 0 0 8px;
+    font-size: 14px;
+    color: #6B7280;
+}
+
+
+
 
