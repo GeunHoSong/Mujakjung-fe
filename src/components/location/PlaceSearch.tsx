@@ -46,7 +46,7 @@ function PlaceSearch ({
 
         }catch (error){
             console.error("장소 검색 오류", error);
-            setError("장소 검섹에 싶패를 했습니다");
+            setError("장소를 검색하지 못했어요. 다시 시도해 주세요.");
         }finally{
             setLoading(false);
         }

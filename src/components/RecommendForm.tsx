@@ -216,7 +216,7 @@ function RecommendForm({
                                 어떤 여행을 떠나고 싶나요?
                             </label>
                             <p className="query-description">
-                                원하는 여행을 자유롭게 이야기 해주세요.
+                                어떤 여행을 원하는지 자유롭게 이야기해 주세요.
                             </p>
                             <textarea id="travel-query"className="recommend-input"value={query}maxLength={500}onChange={(e) => setQuery(e.target.value)}
                                 placeholder="예) 요즘 일이 너무 힘들어요. 혼자 조용히 쉴 수 있는 바닷가로 여행을 가고 싶어요."
@@ -242,12 +242,12 @@ function RecommendForm({
                         <label >출발지</label>
                         <PlaceSearch placeholder="출발지는 또는 주소를 입력을 해주세요" onSelect={setDeparture}/>
                         <button type="button" className="location-button" onClick={()=> {setDeparture(null); onFindLocation();}}>
-                             📍 현재 위치를 출발지로 설정
+                             📍 현재 위치를 출발지로 설정하기
                         </button>
                         {departure ? (
                             <p>선택한 출발지 : {departure.name}</p>
                         ):latitude != null && longitude != null ?(
-                            <p>현재 위치를 출발지로 사용을 합니다</p>
+                            <p> 현재 위치를 출발지로 사용해요.</p>
                         ):(
                             <p>출발지를 설정해 주세요</p>
                         )}
@@ -255,7 +255,7 @@ function RecommendForm({
                     {/*목적지 설정*/}
                     <div  className="travel-location-field">
                         <label>목적지</label>
-                        <PlaceSearch placeholder="여행 목적지를 입력해주세요" onSelect={setDestination}/>
+                        <PlaceSearch placeholder="여행 목적지를 입력해 주세요" onSelect={setDestination}/>
                         {destination && (
                             <p>선택한 목적지: {destination.name}</p>
                         )}
@@ -343,7 +343,7 @@ function RecommendForm({
                     <div className="emotion-section">
                         <h3>지금 어떤 기분인가요?</h3>
                         <p className="emotion-description">
-                            현재 느끼고 있는 감정을 선택해 주세요.
+                            지금 느끼는 감정을 선택해 주세요.
                         </p>
                         {emotionLoading && (
                             <p>감정 목록을 불러오는 중입니다</p>
