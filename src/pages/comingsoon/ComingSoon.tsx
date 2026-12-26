@@ -6,14 +6,16 @@ function ComingSoon(){
             <div className="coming-soon-content">
                 <h1>MUJAKJUNG</h1>
                 <p className="coming-soon-description">
-                    베타 서비스 오픈 준비중
+                    무작정 무료 베타 서비스
                 </p>
-                <h3>COMING SOON</h3>
+                <h3>OPEN BETA</h3>
                 <p className="coming-soon-data"> 
-                    2026년 12월 무료 베타 오픈 예정 
+                    지친 일상에서, 무작정 떠나다.
                 </p>
                 <p className="coming-soon-notice">
-                    현재 서비스 준비 중으로 일부 기능의 이용이 제한됩니다.
+                    현재 무료 베타 운영 기간으로 일부 기능의
+                    이용이 제한될 수 있습니다.
+                    더 나은 서비스를 위해 지속적으로 개선하고 있습니다.
                 </p>
             </div>
         </div>
