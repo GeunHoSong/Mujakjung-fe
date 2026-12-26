@@ -13,7 +13,10 @@ interface ScheduleItem {
     latitude?: number | null;
     longitude?: number | null;
     recommendation_reason?: string | null;
+    image_url?: string | null;
 }
+
+
 
 interface DaySchedule {
     day: number;
@@ -24,6 +27,16 @@ interface RecommendResponse {
     title: string;
     summary: string;
     itinerary: DaySchedule[];
+    // 교통수단 
+    transport?: string;
+    // 출발지 정보 
+     departure?:{
+        name: string;
+        latitude: number;
+        longitude: number;
+        address: string;
+
+     }
 }
 
 function TravelSave() {
@@ -52,10 +65,27 @@ function TravelSave() {
             alert("저장할 여행 일정이 없습니다.");
             return;
         }
+        // 로그인 토큰 확인 
+        const token = localStorage.getItem("accessToken");
+        console.log("accessToken 존재 여부", !!token);
+
+        if(!token){
+            alert("로그인이 필요 합니다");
+            return;
+        }
 
         const payload = {
-            title: travelData.title
+            title: travelData.title,
+            summary: travelData.summary,
+            itinerary: JSON.stringify(travelData.itinerary),
+            // 교통 수단 저장 
+            transport: travelData.transport ?? null,
+            // 출발지 정보 저장
+            departure: travelData.departure ? JSON.stringify(travelData.departure) : null
         };
+        console.log("교통수단 확인:", travelData.transport);
+        console.log("출발지 확인:", travelData.departure);
+        console.log("서버 전송 데이터:", payload);
 
         try {
             setLoading(true);
@@ -65,7 +95,7 @@ function TravelSave() {
                 payload,
                 {
                     headers: {
-                        Authorization: `Bearer ${localStorage.getItem("accessToken")}`
+                         Authorization: `Bearer ${token}`
                     }
                 }
             );

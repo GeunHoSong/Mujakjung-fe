@@ -1,0 +1,238 @@
+/* 여행 일정 관리 전체 레이아웃 */
+.mypage-travel-container {
+    margin: 40px auto;
+    padding: 32px;
+    background-color: #ffffff;
+    border: 1px solid #e2e8e4;
+    border-radius: 20px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    width: 100%;
+    max-width: 1200px;
+    box-sizing: border-box;
+}
+
+/* 페이지 제목 */
+.mypage-travel-container > h2{
+    font-size: 20px;
+    font-weight: 700;
+    color: #123d30;
+    margin: 0 0  20px;
+}
+/* 여행 일정 목록 */
+.mypage-travel-list{
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+/* 여행 일정 카드 */
+.mypage-travel-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px;
+    background-color: #f7faf8;
+    border:1px solid #dce7e0;
+    border-radius: 12px;
+    transition: 0.2s ease;
+}
+.mypage-travel-item:hover{
+    background-color: #edf5ef;
+    border-color: #34765b;
+}
+
+/* 여행 제목 버튼 */
+.mypage-travel-title{
+    flex: 1;
+    background-color: transparent;
+    border: none;
+    color: #174b39;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    overflow-wrap: anywhere;
+    cursor: pointer;
+}
+.mypage-travel-title:hover {
+    color: #27855e;
+}
+/* 삭제 버튼 */
+.mypage-travel-delete {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    background-color: #ffffff;
+    color: #dc4545;
+    border: 1px solid #f5d0d0;
+    border-radius: 8px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+.mypage-travel-delete:hover{
+    background-color: #ffe0f0;
+}
+
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+    .mypage-travel-container {
+        width: calc(100% - 24px);
+        margin: 20px auto;
+        padding: 20px;
+    }
+
+    .mypage-travel-container > h2 {
+        font-size: 22px;
+    }
+}
+/* 날짜별 여행 일정 */
+.mypage-travel-day {
+    margin-top: 32px;
+}
+/* DAY 제목 */
+.mypage-travel-day-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #174b39;
+    padding-bottom: 12px; 
+    border-bottom: 2px solid #34765b;
+}
+/* 관광지 카드 */
+.mypage-travel-course{
+    margin-top: 20px;
+    padding: 24px;
+    background-color: #ffffff;
+    border: 1px solid #dce7e0;
+    border-radius: 16px;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+}
+
+/* 관광지 이미지 */
+.mypage-travel-image{
+    display: block;
+    width: 100%;
+    height: 280px;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-bottom: 20px;
+}
+/* 관광지 제목 및 방문 시간 */
+.mypage-travel-course-title{
+    font-size: 20px;
+    font-weight: 700;
+    color: #123d30;
+    margin: 12px 0;
+}
+
+/* 관광지 카테고리 */
+.mypage-travel-category{
+    display: inline-block;
+    padding: 8px 12px;
+    background-color: #e7f2eb;
+    color: #287653;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+/* 관광지 설명 */
+.mypage-travel-description{
+    font-size: 14px;
+    color: #6b7280;
+    margin: 12px 0;
+}
+
+/* AI 추천 이유 */
+.mypage-travel-reaso{
+    padding: 16px;
+    margin-top: 16px;
+    background-color: #f0f7f2;
+    border-left: 4px solid #34765b;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #345c46;
+}
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+    .mypage-travel-detail {
+        padding: 16px;
+    }
+
+    .mypage-travel-detail-title {
+        font-size: 18px;
+    }
+
+    .mypage-travel-course {
+        padding: 16px;
+    }
+
+    .mypage-travel-image {
+        height: 200px;
+    }
+
+    .mypage-travel-course-title {
+        font-size: 17px;
+    }
+}
+/* 여행 상세 일정 영역 */
+.mypage-travel-detail {
+    margin-top: 32px;
+    padding: 24px;
+    background-color: #f8faf9;
+    border: 1px solid #dce7e0;
+    border-radius: 16px;
+}
+/* 상세 일정 헤더 */
+.mypage-travel-detail-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+/* 상세 일정 제목 */
+.mypage-travel-detail-title{
+    font-size: 24px;
+    font-weight: 700;
+    color: #123d30;
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+
+/* 닫기 버튼 */
+.mypage-travel-close {
+    flex-shrink: 0;
+    padding: 8px 16px;
+    background-color: #ffffff;
+    border: 1px solid #d1ddd5;
+    border-radius: 8px;
+    color: #456052;
+    cursor: pointer;
+}
+.mypage-travel-close:hover{
+    background-color: #e8f1eb;
+}
+
+/* 여행 요약 */
+.mypage-travel-summary {
+    margin: 20px 0;
+    padding: 18px;
+    background-color: #eaf3ed;
+    border-left: 4px solid #287653;
+    border-radius: 8px;
+    color: #456052;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+/* 여행 경로 지도 */
+.mypage-travel-map {
+    width: 100%;
+    margin: 24px 0;
+    border:  1px solid #dce7e0;
+    border-radius: 14px;
+    overflow: hidden;
+}
+

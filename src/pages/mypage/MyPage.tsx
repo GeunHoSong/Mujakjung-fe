@@ -105,8 +105,8 @@ function Mypage() {
                     프로필 수정
                 </button>
 
-                <button onClick={() => navigate("/travel/TravelList")}>
-                    여행 일정
+                <button onClick={() => navigate("/mypage/travel")}>
+                    나의 여행 일정 
                 </button>
 
                 <button onClick={() => navigate("/travel/TravelSave")}>
@@ -118,9 +118,7 @@ function Mypage() {
                 </button>
 
                 <button
-                    onClick={() => navigate("/mypage/bookmark")}
-                    
-                >
+                    onClick={() => navigate("/mypage/bookmark")}>
                     찜 한 여행
                 </button>
 

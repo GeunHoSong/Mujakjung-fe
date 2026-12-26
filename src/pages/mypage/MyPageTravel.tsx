@@ -1,161 +1,392 @@
-import axios from "axios";
-import React, { useState, useEffect } from "react";
 
+import axios from "axios";
+import { useState, useEffect } from "react";
+import ItineraryMap from "../travel/ItineraryMap";
+import "./MyPageTravel.css";
+// 여행 목록 정보
 interface TravelItem {
     id: number;
     title: string;
 }
 
+// 여행 코스 정보
+interface ScheduleItem {
+    time: string;
+    place: string;
+    description: string;
+    category: string;
+    address: string;
+    latitude: number;
+    longitude: number;
+    recommendation_reason: string;
+    // 관광지 사진 주소
+    image_url?: string | null;
+}
+
+// 날짜별 여행 일정
+interface DaySchedule {
+    day: number;
+    courses: ScheduleItem[];
+}
+
+// 여행 상세 정보
+interface TravelDetail {
+    id: number;
+    title: string;
+    summary: string;
+    itinerary: DaySchedule[];
+     // 교통수단
+    transport?: string;
+     // 출발지 정보
+    departure?:{
+        name: string;
+        latitude: number;
+        longitude: number;
+        address?: string |null;
+    }
+
+}
+
 function MyPageTravel() {
-    // 테스트용 초기 더미 데이터
-    const [travelList, setTravelList] = useState<TravelItem[]>([
-        { id: 1, title: "설레는 부산 2박 3일" },
-        { id: 2, title: "제주도 힐링 여행" }
-    ]);
 
-    const [loading, setLoading] = useState(false);
-    const [newTitle, setNewTitle] = useState("");
+    // 여행 목록
+    const [travelList, setTravelList] =
+        useState<TravelItem[]>([]);
 
-    // 백엔드 API 연동용 useEffect
+    // 여행 목록 로딩 상태
+    const [loading, setLoading] = useState(true);
+
+    // 선택한 여행 상세 정보
+    const [selectedTravel, setSelectedTravel] =
+        useState<TravelDetail | null>(null);
+
+    // 상세 정보 로딩 상태
+    const [detailLoading, setDetailLoading] =
+        useState(false);
+
+    // 여행 목록 조회 오류
+    const [listError, setListError] = useState("");
+
+    // 여행 목록 조회
     useEffect(() => {
-    const fetchTravelData = async () => {
+
+        const fetchTravelData = async () => {
+
+            const token = localStorage.getItem("accessToken");
+
+            if (!token) {
+                setListError("로그인이 필요합니다.");
+                setLoading(false);
+                return;
+            }
+
+            try {
+                setLoading(true);
+
+                const response = await axios.get(
+                    "/api/mypage/travel-plans/list",
+                    {
+                        headers: {
+                            Authorization: `Bearer ${token}`
+                        }
+                    }
+                );
+
+                console.log("서버에서 받은 여행 일정", response.data);
+
+                setTravelList(response.data);
+
+            } catch (error) {
+                console.error("여행 일정 로드 실패:", error);
+                setListError("여행 목록을 불러오지 못했습니다.");
+
+            } finally {
+                setLoading(false);
+            }
+        };
+
+        fetchTravelData();
+
+    }, []);
+
+    // 여행 일정 삭제
+    const handleDeleteTravel = async (id: number) => {
+
         const token = localStorage.getItem("accessToken");
 
         if (!token) {
-            console.log("로그인이 필요해. accessToken이 없어.");
-            setLoading(false);
+            alert("로그인이 필요합니다.");
+            return;
+        }
+
+        if (!window.confirm("여행 일정을 삭제하시겠습니까?")) {
             return;
         }
 
         try {
-            setLoading(true);
 
-            const response = await axios.get("/api/mypage/travel-plans/list", {
-                headers: {
-                    Authorization: `Bearer ${token}`
+            await axios.delete(
+                `/api/mypage/travel-plans/${id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
                 }
-            });
-            console.log("서버에서 받은 여행 일정",JSON.stringify( response.data , null ,2));
-            setTravelList(response.data);
+            );
+
+            // 삭제된 여행 목록에서 제거
+            setTravelList((prev) =>
+                prev.filter((item) => item.id !== id)
+            );
+
+            // 선택한 여행이 삭제되면 상세 화면 닫기
+            setSelectedTravel((prev) =>
+                prev?.id === id ? null : prev
+            );
+
+            alert("여행 일정이 삭제되었습니다.");
+
         } catch (error) {
-            console.error("여행 일정 로드 실패:", error);
-        } finally {
-            setLoading(false);
+            console.error("여행 일정 삭제 실패:", error);
+            alert("여행 일정 삭제에 실패했습니다.");
         }
     };
 
-    fetchTravelData();
-}, []);
+    // 여행 상세 일정 조회
+    const handleTravelDetail = async (id: number) => {
 
-    // 일정 추가 함수 (함수 범위 수정 및 오타 교정)
-    const handleAddTravel = async (e: React.FormEvent) => {
-    e.preventDefault();
+        const token = localStorage.getItem("accessToken");
 
-    if (!newTitle.trim()) return;
+        if (!token) {
+            alert("로그인이 필요합니다.");
+            return;
+        }
 
-    const token = localStorage.getItem("accessToken");
+        try {
 
-    if (!token) {
-        alert("로그인이 필요합니다.");
-        return;
-    }
+            setDetailLoading(true);
+            setSelectedTravel(null);
 
-    try {
-        const response = await axios.post(
-            "/api/mypage/travel-plans",
-            { title: newTitle.trim() },
-            {
-                headers: {
-                    Authorization: `Bearer ${token}`
+            const response = await axios.get(
+                `/api/mypage/travel-plans/${id}`,
+                {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
                 }
+            );
+
+            const data = response.data;
+
+            // JSON 문자열을 배열로 변환
+            const itinerary = JSON.parse(
+                data.itinerary || "[]"
+            );
+
+            if (!Array.isArray(itinerary)) {
+                throw new Error("잘못된 여행 일정 데이터입니다.");
             }
+
+            // 여행 상세 정보 저장
+            setSelectedTravel({
+                id: data.id,
+                title: data.title,
+                summary: data.summary,
+                itinerary: itinerary,
+                // 교통수단
+                transport: data.transport || undefined,
+                // 출발지 정보
+                departure: data.departure && data.departure !== "{}"? JSON.parse(data.departure): undefined
+            });
+
+        } catch (error) {
+            console.error("여행 상세 조회 실패:", error);
+            alert("여행 상세 일정을 불러오지 못했습니다.");
+
+        } finally {
+            setDetailLoading(false);
+        }
+    };
+
+    // 여행 목록 로딩 화면
+    if (loading) {
+        return (
+            <div className="p-6 text-gray-500">
+                여행 일정 불러오는 중...
+            </div>
         );
-
-        const newItem: TravelItem = {
-            id: response.data.id,
-            title: response.data.title
-        };
-
-        setTravelList((prev) => [...prev, newItem]);
-        setNewTitle("");
-        alert("여행 일정이 저장되었습니다.");
-    } catch (error) {
-        console.error("여행 일정 저장 실패:", error);
-        alert("여행 일정 저장에 실패했습니다.");
     }
-};
-
-    // 일정 삭제 함수 
-    const handleDeleteTravel = async (id: number) => {
-    const token = localStorage.getItem("accessToken");
-
-    if (!token) {
-        alert("로그인이 필요합니다.");
-        return;
-    }
-
-    try {
-        await axios.delete(`/api/mypage/travel-plans/${id}`, {
-            headers: {
-                Authorization: `Bearer ${token}`
-            }
-        });
-
-        // 서버에서 삭제 성공한 뒤 화면 목록에서도 제거
-        setTravelList((prev) =>
-            prev.filter((item) => item.id !== id)
-        );
-
-        alert("여행 일정이 삭제되었습니다.");
-    } catch (error) {
-        console.error("여행 일정 삭제 실패:", error);
-        alert("삭제에 실패했습니다. 서버 로그를 확인해 주세요.");
-    }
-};
-
-
-
-    if (loading) return <div className="p-6 text-gray-500">여행 일정 불러 오는 중....</div>;
 
     return (
-        <div className="max-w-2xl mx-auto p-6 bg-white rounded-lg shadow-md space-y-6 mt-6">
-            <h2 className="text-2xl font-bold text-gray-800">나의 여행 일정 관리</h2>
-            
-            {/* 일정 추가 폼 (Tailwind 클래스 수정: flex gap-2) */}
-            <form onSubmit={handleAddTravel} className="flex gap-2">
-                <input 
-                    type="text" 
-                    value={newTitle} 
-                    onChange={(e) => setNewTitle(e.target.value)} 
-                    placeholder="새로운 여행 제목을 입력 하세요"
-                    className="flex-1 px-4 py-2 border rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
-                <button type="submit" className="px-5 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition font-medium">
-                    추가
-                </button>
-            </form>
+        <div className="mypage-travel-container">
 
-            {/* 일정 목록 및 삭제 버튼 */}
-            {travelList.length === 0 ? (
-                <p className="text-gray-500 text-center py-6">아직 작성한 여행 일지가 없어요.</p>
+            <h2 className="text-2xl font-bold text-gray-800">
+                나의 여행 일정 관리
+            </h2>
+
+            {/* 여행 일정 목록 */}
+            {listError ? (
+                <p className="text-red-600">
+                    {listError}
+                </p>
+            ) : travelList.length === 0 ? (
+
+                <p className="text-gray-500 text-center py-6">
+                    아직 저장한 여행 일정이 없어요.
+                </p>
+
             ) : (
-                <ul className="space-y-3">
+
+                <ul className="mypage-travel-list">
+
                     {travelList.map((item) => (
-                        <li 
+
+                        <li
                             key={item.id}
-                            className="p-4 border rounded-md bg-gray-50 flex justify-between items-center shadow-sm"
+                            className="mypage-travel-item"
                         >
-                            <span className="font-medium text-gray-700 text-lg">{item.title}</span>
+
+                            {/* 여행 제목 클릭 */}
                             <button
-                                onClick={() => handleDeleteTravel(item.id)}
-                                className="px-3 py-1 bg-red-100 text-red-600 rounded-md hover:bg-red-200 transition text-sm font-medium"
+                                type="button"
+                                disabled={detailLoading}
+                                onClick={() =>
+                                    handleTravelDetail(item.id)
+                                }
+                                className="mypage-travel-title"
+                            >
+                                {item.title}
+                            </button>
+
+                            {/* 여행 삭제 버튼 */}
+                            <button
+                                type="button"
+                                disabled={detailLoading}
+                                onClick={() =>
+                                    handleDeleteTravel(item.id)
+                                }
+                                className="mypage-travel-delete"
                             >
                                 삭제
                             </button>
+
                         </li>
+
                     ))}
+
                 </ul>
             )}
+
+            {/* 상세 일정 로딩 */}
+            {detailLoading && (
+                <p className="text-gray-500">
+                    여행 상세 일정을 불러오는 중...
+                </p>
+            )}
+
+            {/* 여행 상세 일정 출력 */}
+            {selectedTravel && (
+
+                <div className="mypage-travel-detail">
+
+                    <div className="mypage-travel-detail-header">
+
+                        <h3 className="mypage-travel-detail-title">
+                            {selectedTravel.title}
+                        </h3>
+
+                        <button
+                            type="button"
+                            onClick={() => setSelectedTravel(null)}
+                            className="mypage-travel-close"
+                        >
+                            닫기
+                        </button>
+
+                    </div>
+
+                    {/* 여행 요약 */}
+                    <p className="mypage-travel-summary">
+                        {selectedTravel.summary}
+                    </p>
+                    {/*여행 경로 지도*/}
+                    {selectedTravel.itinerary.length> 0 && (
+                        <div className="mypage-travel-map">
+                            <ItineraryMap
+                                itinerary={selectedTravel.itinerary}
+                                 transport={selectedTravel.transport}
+                                departure={selectedTravel.departure}
+                            >
+
+                            </ItineraryMap>
+
+                        </div>
+                    )}
+
+                    {/* 날짜별 여행 일정 */}
+                    {selectedTravel.itinerary.length === 0 ? (
+
+                        <p className="mt-4 text-gray-500">
+                            저장된 상세 일정이 없습니다.
+                        </p>
+
+                    ) : (
+
+                        selectedTravel.itinerary.map((day, dayIndex) => (
+
+                            <div
+                                key={dayIndex}
+                                className="mypage-travel-day"
+                            >
+
+                                <h4 className="mypage-travel-day-title">
+                                    DAY {day.day}
+                                </h4>
+
+                                {day.courses.map((course, index) => (
+
+                                    <div
+                                        key={index}
+                                        className="mypage-travel-day-title"
+                                    >
+                                        {course.image_url && (
+                                            <img src={course.image_url} alt={course.place} className="mypage-travel-image"
+                                                loading="lazy" />
+                                        )}
+                                        <p className="mypage-travel-course-title">
+                                            {course.time} - {course.place}
+                                        </p>
+
+                                        <p className="mypage-travel-category">
+                                            {course.category}
+                                        </p>
+
+                                        <p className="mypage-travel-description">
+                                            {course.description}
+                                        </p>
+
+                                        <p className="mypage-travel-address">
+                                            📍 {course.address}
+                                        </p>
+
+                                        <p className="mypage-travel-reason">
+                                            추천 이유: {course.recommendation_reason}
+                                        </p>
+
+                                    </div>
+
+                                ))}
+
+                            </div>
+
+                        ))
+
+                    )}
+
+                </div>
+
+            )}
+
         </div>
     );
 }

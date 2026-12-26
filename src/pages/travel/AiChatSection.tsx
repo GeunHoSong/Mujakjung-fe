@@ -563,8 +563,11 @@ return (
                                         <button type="button"onClick={() =>navigate("/travel/TravelSave",
                                                     {
                                                         state: {
-                                                            travelData:
-                                                                msg.recommendation
+                                                            travelData:{
+                                                                 ...msg.recommendation,
+                                                                transport: msg.transport,
+                                                                departure: msg.departure
+                                                            }
                                                         }
                                                     }
                                                 )
