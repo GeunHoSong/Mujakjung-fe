@@ -24,12 +24,16 @@ export interface TravelOptions {
     duration: number;
     budget: number;
     theme?: string;
+    // 테마 여행 세부 키워드 
+    theme_keywords?: string[];
     max_distance_km?: number;
     transport?: string;
 
     // 출발지 목적지 
     departure?: PlaceLocation;
     destination?: PlaceLocation;
+    // 사용자가 선택한 감정 코드 
+    emotions?: string[];
 }
 
 /* 2. 기분별 장소 태그 목록 */
@@ -139,9 +143,15 @@ function RecommendForm({
             theme: selectedCategory === "테마 여행"? selectedTheme: undefined,
             transport,
 
+            // AI 맟춤 여행에서 선택한 감정 전달 
+            emotions: selectedCategory.trim() === "AI 맞춤 여행"? selectedEmotions : [],
+
             // 출발지 밎 목적지 
             departure: departure ?? undefined,
-            destination: destination ?? undefined
+            destination: destination ?? undefined,
+
+            // 선택한 테마 세부 키워드 
+            theme_keywords: selectedCategory.trim() === "테마 여행" ? selectedKeywords : []
         };
 
         // 직접 선택한 출발지 또는 현재 위치 확인

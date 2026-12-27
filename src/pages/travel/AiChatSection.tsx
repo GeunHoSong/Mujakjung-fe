@@ -192,9 +192,12 @@ function AiChatSection({
                         destination_longitude: options?.destination?.longitude,
                         tags,
                         query: userQuery,
+                        // 선택한 감정 코드 전달 
+                        emotions: options?.emotions ?? [],
                         duration, 
                         budget: options?.budget,
                         theme: options?.theme,
+                        theme_keywords: options?.theme_keywords ?? [],
                         max_distance_km: options?.max_distance_km,
                         transport:options?.transport
                     })
