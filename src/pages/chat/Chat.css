@@ -1,85 +1,134 @@
-/*AI 상담 전체 영역 */
-.chat-container {
+/* 무무와 뭉이 선택 화면 */
+.chat-select-container{
     width: 100%;
-    max-width: 600px;
-    margin: 50px auto 40px;
-    padding: 28px;
+    min-height: 75vh;
+    padding: 80px 20px;
+    background-color: #f7fbf9;
+    text-align: center;
     box-sizing: border-box;
+}
+.chat-select-container h1 {
+    font-size: 32px;
+    font-weight: 800;
+    color: #123f32;
+    margin-bottom: 12px;
 }
 
-/* AI 상담 카드 */
-.chat-card {
-    width: 100%;
-    padding: 30px;
-    background-color: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 4px 20px rgba(0, 0,0, 0.08);
-    box-sizing: border-box;
+.chat-select-container > p {
+    font-size: 17px;
+    color: #718078;
+    margin-bottom: 40px;
 }
-/* 상담 상태 공통 디자인 */
-.chat-status {
-    font-weight: bold;
+
+/* 캐릭터 카드 정렬 */
+.character-list{
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+}
+/* 캐릭터 카드 */
+.character-card {
+    width: 320px;
+    padding: 40px 24px;
+    background-color: white;
+    border: 1px solid #e5eee9;
+    border-radius: 28px;
+    box-shadow: 0 8px 30px rgba(0, 60, 40, 0.06);
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+.character-card:hover{
+    transform: translateY(-6px);
+    box-shadow: 0 12px 35px rgba(0, 60, 40, 0.12);
+}
+/* 캐릭터 이미지 */
+.character-image{
+    width: 160px;
+    height: 160px;
+    max-width: 100%;
+    object-fit: contain;
+    margin-bottom: 16px;
+}
+.character-card h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: #123f32;
     margin-bottom: 10px;
 }
 
-/* AI 상담 상태 */
-.chat-status.ai{
-    color: gray;
+.character-card p {
+    font-size: 15px;
+    color: #66756e;
+    margin-bottom: 24px;
 }
 
-/* 상담사 연결 상태 */
-.chat-status.agent{
-    color: blue;
-}
-/* 채팅 메시지 출력 영역 */
-.chat-message-box {
-    margin-bottom: 20px;
-    height: 300px;
-    overflow-y:auto;
-    border: 1px solid #ccc;
-    padding: 10px;
-    border-radius: 8px;
-}
-/* 채팅 메시지 하나의 디자인 */
-.chat-message {
-    margin-bottom: 16px ;
-    white-space: pre-wrap;
-}
-/* 메시지 입력창과 전송 버튼 정렬 */
-.chat-input-row {
-    display: flex;
-    gap: 18px;
-    margin-bottom: 18px;
-}
-/* 채팅 메시지 입력창 */
-.chat-input {
-    flex: 1;
-    min-width: 0;
-    padding: 10px;
-    border-radius: 4px;
-    border: 1px solid #ccc;
-}
-/* 채팅 메시지 전송 버튼 */
-.chat-send-button {
-    padding: 10px 20px;
-    cursor: pointer;
-    border-radius: 4px;
-}
-/* 상담사 전환 버튼 공통 디자인 */
-.chat-agent-button {
-    width: 100%;
-    padding: 12px;
-    border: none;
-    border-radius: 4px;
-    cursor: pointer;
-    font-weight: bold;
+.character-card span {
+    display: block;
+    padding: 15px;
+    border-radius: 14px;
+    font-size: 15px;
+    font-weight: 700;
 }
 
-/* AI 상담 중 */
-.chat-agent-button.ai {
-    background-color: #ccffcc;
+/* 무무 */
+.character-card.mumu span{
+    background-color: #dcf8eb;
+    color: #146846;
 }
-/* 상담사 연결 중 */
-.chat-agent-button.agent {
-    background-color: #ffccff;
+/* 뭉이 */
+.character-card.mungi span {
+    background-color:  #10523e;
+    color: white;
+}
+/* 모바일 반응형 */
+@media (max-width: 768px) {
+    .chat-select-container {
+        padding: 24px 20px 100px;
+    }
+
+    .chat-select-container h1 {
+        font-size: 24px;
+        margin: 0 0 8px;
+    }
+
+    .chat-select-container > p {
+        font-size: 15px;
+        margin: 0 0 22px;
+    }
+
+    .character-list {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .character-card {
+        width: 100%;
+        max-width: 360px;
+        box-sizing: border-box;
+        padding: 16px;
+        border-radius: 22px;
+    }
+
+    .character-image {
+        width: 100px;
+        height: 100px;
+        margin-bottom: 6px;
+    }
+
+    .character-card h2 {
+        font-size: 20px;
+        margin: 0 0 8px;
+    }
+
+    .character-card p {
+        font-size: 14px;
+        margin: 6px 0 14px;
+    }
+
+    .character-card span {
+        padding: 12px;
+        font-size: 14px;
+        border-radius: 12px;
+    }
 }
