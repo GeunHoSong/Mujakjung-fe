@@ -1,8 +1,10 @@
 
 import { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
-import logo from "../assets/mujakjung_logo.png";
+
 import "./Header.css";
+import "../mobile/Header.mobile.css";
+import logo from "../assets/mumu_logo.png";
 
 function Header() {
     const navigate = useNavigate();
@@ -47,17 +49,11 @@ function Header() {
                 </button>
                 <nav id="header-account-menu"className={`header-account-menu ${menuOpen ? "open" : ""}`}aria-label="사용자 메뉴">
                <div className="header-mobile-nav">
-                    <button type="button" style={aiButtonStyle} onClick={()=> {
-                        setMenuOpen(false);
-                        navigate("/chat")
-                    }}>
-                        무무와 대화하기
-                    </button>
                     <button type="button" onClick={()=> {
                         setMenuOpen(false);
-                        navigate("/search")
+                        navigate("/board/list")
                     }}>
-                        여행 둘러보기
+                        커뮤니티
                     </button>
                     <button type="button" onClick={()=>{
                         setMenuOpen(false);

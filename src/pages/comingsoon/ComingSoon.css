@@ -1,45 +1,116 @@
-.coming-soon{
-    width: 100%;
-    background-color: #123D30;
-    color: #FFF9EF;
-    box-sizing: 20px 15px;
+/* 무료 베타 안내 모달 */
+.beta-modal {
+    width: calc(100% - 40px);
+    max-width: 420px;
+    max-height: 90vh;
+
+    padding: 28px 24px;
+    box-sizing: border-box;
+    margin: auto;
+
+    background-color: #FFFFFF;
+    border: none;
+    border-radius: 24px;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.18);
+
     text-align: center;
+    color: #123D32;
+    overflow-y: auto;
 }
 
-.coming-soon-content{
-    max-width: 1200px;
-    margin: 0 auto;
+/* 모달 뒤쪽 배경 */
+.beta-modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(4px);
+}
+/* 오른쪽 상단 닫기 버튼 */
+.beta-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    width: 40px;
+    height: 40px;
+    padding: 0;
+
+    background-color: transparent;
+    border: none;
+    border-radius: 50%;
+    color: #123D32;
+    cursor: pointer;
+}
+/* 닫기 버튼 마우스 효과 */
+.beta-close:hover{
+    background-color: #E8F7EF;
+}
+/* 무무와 뭉이 이미지 */
+.beta-character{
+    display: block;
+    width: 180px;
+    max-width: 70%;
+    height: auto;
+    margin: 0 auto 16px;
+}
+/* 베타 서비스 안내 목록 */
+.beta-modal ul{
+    background-color: #F0FAF6;
+    border-radius: 14px;
+    padding: 16px 16px 16px 32px;
+    margin: 20px 0;
+    text-align: left;
 }
 
-.coming-soon-content h1{
-    font-size: 24px;
-    letter-spacing: 3px;
-    margin: 0 0 10 ;
+/* 안내 목록 항목 */
+.beta-modal li {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #123D32;
+    margin-bottom: 6px;
+    word-break: keep-all;
 }
-.coming-soon-description{
-    font-size: 20px;
-    font-weight: bold;
-    margin: 8px 0;
+.beta-modal li:last-child{
+    margin-bottom: 0;
+}
+/* 여행 시작하기 버튼 */
+.beta-start{
+  width: 100%;
+  min-height: 52px;
+  padding: 14px;
+  background: linear-gradient(135deg, #287A50, #06483C);
+  border: none;
+  border-radius: 14px;
+  color: #FFFFFF;
+  font-size: 17px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+/* 오늘 하루 보지 않기 */
+.beta-checkbox {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    color: #52665D;
+    cursor: pointer;
+}
+/* 체크박스 */
+.beta-checkbox input{
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    accent-color: #087A50;
+    cursor: pointer;
+}
+/* 버튼 마우스 효과 */
+.beta-start:hover{
+    background: #06483C;
 }
 
-.coming-soon-content h3{
-    font-size: 16px;
-    letter-spacing: 4px;
-    margin: 8px 0
-}
 
-.coming-soon-data {
-    font-size: 15px;
-    color: #D5E8D8;
-    margin: 8px 0;
-}
-
-.coming-soon-copyright{
-    font-size: 11px;
-    color: #A8C5B5;
-}
-.coming-soon-notice {
-    font-size: 13px;
-    color: #D5E8DB;
-    margin: 10px 0;
-}

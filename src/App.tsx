@@ -53,6 +53,8 @@ import About from "./pages/about/About";
 import Privacy from "./pages/privacy/Privacy";
 import Directions from "./pages/directions/Directions";
 import ComingSoon from "./pages/comingsoon/ComingSoon";
+import MobileBottomNav from "./components/MobileBottomNav";
+
 
 interface ItineraryItem {
   place?: string;
@@ -75,10 +77,16 @@ function App() {
       
 
       <div style={{ paddingTop: "70px" }}>
-        <ComingSoon/>
+        
         <Routes>
           {/* Main 컴포넌트에 props 에러가 나지 않도록 임시로 제거하거나 필요시 Main 쪽 타입을 맞춰주세요 */}
-          <Route path="/" element={<Main onRecommendationReceived={setRecommendationResult} />} />         
+          <Route path="/"element={
+            <>
+              <ComingSoon />
+              <Main onRecommendationReceived={setRecommendationResult} />
+           </>
+          } 
+          />       
            <Route path="/join" element={<Join />} />
           <Route path="/login" element={<Login />} />
           <Route path="/search" element={<Search />} />
@@ -133,6 +141,7 @@ function App() {
 
         <Footer />
       </div>
+      <MobileBottomNav/>
     </BrowserRouter>
   );
 }

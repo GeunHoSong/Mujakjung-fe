@@ -1,0 +1,61 @@
+/* 무작정 모바일 푸터 */
+@media (max-width: 767px) {
+    /* 푸터 전체 여백*/
+    .site-footer{
+        padding: 24px 20px 20px;
+    }
+    /* 푸터 메뉴 2열 배치 */
+    .footer-container{
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 20px 12px;
+    }
+    /* 브랜드 소개 영역 */
+    .footer-brand {
+        grid-column: 1 / -1;
+        text-align: center;
+    }
+    /* 브랜드 설명 */
+    .footer-brand p {
+        font-size: 13px;
+        margin: 0;
+    }
+    /* 메뉴 제목 */
+    .footer-section h4 {
+        font-size: 15px;
+        margin-bottom: 10px;
+    }
+    /* 메뉴 간격 */
+    .footer-section li{
+        margin-bottom: 8px;
+    }
+    /* 메뉴 글자 크기 */
+    .footer-section a{
+        font-size: 13px;
+    }
+    /* 정책 안내 전체 영역 */
+    .footer-policy {
+        grid-column: 1 / -1;
+    }
+    /* 정책 안내 제목 숨기기 */
+    .footer-policy h4{
+        display: none;
+    }
+
+    /* 이용약관과 개인정보처리방침 가로 배치 */
+    .footer-policy ul {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 20px;
+    }
+    /* 불필요한 하단 여백 제거 */
+    .footer-policy li {
+        margin-bottom: 0;
+    }
+    /* 개인정보처리방침 강조 */
+    .footer-policy li:last-child a {
+        font-weight: 700;
+        color: #063D2D;
+    }
+}

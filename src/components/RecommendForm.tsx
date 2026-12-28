@@ -6,6 +6,7 @@ import type { PlaceLocation } from "../types/location";
 import { getEmotionLabls } from "../services/emotionService";
 import type { EmotionLabels } from "../types/emotion";
 import ThemeTravelFrom from "./travel/ThemeTravelForm";
+import "../mobile/RecommendForm.mobile.css";
 /*1. 부모 컴포넌트에서 전달받는 Props 타입 */
 interface RecommendFormProps {
     latitude: number | null;
@@ -45,6 +46,14 @@ const MOOD_TAGS = [
     "분위기 좋은",
     "빠르게 먹는"
 ];
+const EMOTION_ICONS: Record<string, string> = {
+    "기쁨": "😊",
+    "슬픔": "😢",
+    "불안": "😟",
+    "분노": "😡",
+    "상처": "💔",
+    "당황": "😳"
+};
 
 /* 4. 여행 추천 입력 컴포넌트 */
 function RecommendForm({
@@ -73,6 +82,7 @@ function RecommendForm({
 
     // 여행 예산
     const [budget, setBudget] =useState<number>(100000);
+    const [isCustomBudget, setIsCustomBudget] = useState(false);
 
     // 최대 이동 거리
     const [maxDistance, setMaxDistance] =useState<number>(5);
@@ -95,6 +105,8 @@ function RecommendForm({
 
     // 감정 목록 조회 오류 
     const [emotionError, setEmotionError] = useState("");
+    const [isDepartureOpen, setIsDepartureOpen] = useState(false);
+    const [companion, setCompanion] = useState<string>("혼자");
 
     // 감정 기워드 목록 불러오기 
     useEffect(()=>{
@@ -223,13 +235,13 @@ function RecommendForm({
                     {selectedCategory === "AI 맞춤 여행" ? (
                         <>
                             <label htmlFor="travel-query" className="query-label">
-                                어떤 여행을 떠나고 싶나요?
+                                오늘 기분은 어때요?
                             </label>
                             <p className="query-description">
                                 어떤 여행을 원하는지 자유롭게 이야기해 주세요.
                             </p>
                             <textarea id="travel-query"className="recommend-input"value={query}maxLength={500}onChange={(e) => setQuery(e.target.value)}
-                                placeholder="예) 요즘 일이 너무 힘들어요. 혼자 조용히 쉴 수 있는 바닷가로 여행을 가고 싶어요."
+                                placeholder="지금 마음을 편하게 적어보세요"
                             />
                             <div className="query-count">
                                 {query.length}/500
@@ -249,11 +261,9 @@ function RecommendForm({
                     
                     {/* 출발지 검색 영역*/}
                     <div className="travel-location-field">
-                        <label >출발지</label>
-                        <PlaceSearch placeholder="출발지는 또는 주소를 입력을 해주세요" onSelect={setDeparture}/>
-                        <button type="button" className="location-button" onClick={()=> {setDeparture(null); onFindLocation();}}>
-                             📍 현재 위치를 출발지로 설정하기
-                        </button>
+                        <span className="departure-label">출발지</span>
+                        <PlaceSearch placeholder="출발지 또는 주소를 입력해 주세요" onSelect={setDeparture}/>
+                        <button type="button" className="location-button" onClick={()=> {setDeparture(null); onFindLocation()}}> 🎯</button>
                         {departure ? (
                             <p>선택한 출발지 : {departure.name}</p>
                         ):latitude != null && longitude != null ?(
@@ -262,85 +272,86 @@ function RecommendForm({
                             <p>출발지를 설정해 주세요</p>
                         )}
                     </div>
-                    {/*목적지 설정*/}
-                    <div  className="travel-location-field">
-                        <label>목적지</label>
-                        <PlaceSearch placeholder="여행 목적지를 입력해 주세요" onSelect={setDestination}/>
-                        {destination && (
-                            <p>선택한 목적지: {destination.name}</p>
-                        )}
-                    </div>
 
-                    {/* 여행 기간 및 예산 선택 영역 */}
+                    {/* 여행 조건 선택 영역 */}
                     <div className="travel-options">
                         {/*여행 기간  */}
                         <div className="travel-option-field">
                             <label htmlFor="travel-duration">
                                 여행 기간
                             </label>
-                            <strong className="travel-option-value">
-                                {duration === 1 ? "당일치기" : `${duration -1 }박 ${duration}일`}
-                            </strong>
-                            {/* 여행 기간 슬라이더 추가 */}
-                            <input id="travel-duration" className="travel-range" type="range" min={1} max={5} step={1} value={duration} onChange={(e)=> setDuration(Number(e.target.value))}/>
-                            <div className="range-labels">
-                                <span>당일</span>
-                                <span>1박</span>
-                                <span>2박</span>
-                                <span>3박</span>
-                                <span>4박</span>
-                            </div>
+                            <select id="travel-duration" value={duration} onChange={(e)=> setDuration(Number(e.target.value)) }>
+                                <option value={1}>당일치기</option>
+                                <option value={2}>1박 2일</option>
+                                <option value={3}>2박 3일</option>
+                                <option value={4}>3박 4일</option>
+                                <option value={5}>4박 5일</option>
+                                <option value={6}>5박 6일</option>
+                                <option value={7}>6박 7일</option>
+
+                            </select>
                         </div>
+
+                        {/* 이동수단: 모든 여행 유형에서 선택 */}
+                        <div className="travel-option-field">
+                            <label htmlFor="travel-transport">
+                                이동수단
+                            </label>
+
+                            <select id="travel-transport" value={transport} onChange={(e)=> setTransport(e.target.value)}>
+                                <option value="car">자동차</option>
+                                <option value="transit">대중교통</option>
+                                <option value="walk">도보</option>
+
+                            </select>
+                        </div>
+                        {/*동행자*/}
+                        <div className="travel-option-field">
+                            <label htmlFor="travel-companion">
+                                동행자
+                            </label>
+                            <select id="travel-companion" value={companion} onChange={(e)=> setCompanion(e.target.value)}>
+                                <option value="혼자">혼자</option>
+                                <option value="친구">친구</option>
+                                <option value="연인">연인</option>
+                                <option value="가족">가족</option>
+                                <option value="부모님">부모님</option>
+                                <option value="아이와 함께">아이와 함께</option>
+                                <option value="단체">단체</option>
+                            </select>
+                        </div>
+
                         {/*여행 예산*/}
                         <div className="travel-option-field">
                             <label htmlFor="travel-budget-select">
                                 여행 예산
                             </label>
-                            <input  id="travel-budget-select" className="budget-input" type="number"  
-                               min={0} step={1} value={budget} onChange={(e)=> setBudget(Math.max(0, Math.trunc(Number(e.target.value))))}/>
-                            {/* 예산 슬라이더 */}
-                            <input className="travel-range" type="range" min={0} max={1000000} step={10000} value={Math.min(budget, 1000000)} aria-label="여행 예산 조절" onChange={(e) => setBudget(Number(e.target.value))}/>
-                            <div className="range-labels">
-                                <span>0원</span>
-                                <span>50만원</span>
-                                <span>100만원</span>
-                            </div>
-                            <strong className="travel-option-value">
-                                {budget.toLocaleString("ko-KR")}원
-                            </strong>
+                            
+                            {/* 여행 예산 선택 및 직접 입력 */}
+                            <select id="travel-budget-select" value={isCustomBudget ? "custom" :budget} onChange={(e)=> {
+                                if (e.target.value === "custom"){
+                                    setIsCustomBudget(true);
+                                }else {
+                                    setIsCustomBudget(false);
+                                    setBudget(Number(e.target.value))
+                                }
+                            }}>
+                                <option value={30000}>3만원</option>
+                                <option value={50000}>5만원</option>
+                                <option value={100000}>10만원</option>
+                                <option value={200000}>20만원</option>
+                                <option value={300000}>30만원</option>
+                                <option value={500000}>50만원</option>
+                                <option value={1000000}>100만원</option>
+                                <option value={1500000}>150만원</option>
+                                <option value={2000000}>200만원</option>
+                                <option value="custom">직접 입력</option>
+                            </select>
+                            {isCustomBudget && (
+                                <input type="number" className="budget-input" placeholder="예산을 입력하세요" aria-label="여행 예산 직접 입력" min={0} step={1} value={budget} onChange={(e)=> setBudget(Math.max(0, Math.trunc(Number(e.target.value))))}/>
+                            )}
                         </div>
 
-                    </div>
-                    {/* 이동수단: 모든 여행 유형에서 선택 */}
-                    <div className="custom-travel-field" style={{ marginTop: 20 }}>
-                        <label id="transport-label">이동 수단</label>
-                        <div role="group" aria-labelledby="transport-label"
-                            style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-                            {[
-                                { value: "car", label: "자동차", icon: "🚗" },
-                                { value: "transit", label: "대중교통", icon: "🚌" },
-                                { value: "walk", label: "도보", icon: "🚶" }
-                            ].map((item) => (
-                                <button
-                                    key={item.value}
-                                    type="button"
-                                    aria-pressed={transport === item.value}
-                                    onClick={() => setTransport(item.value)}
-                                    style={{
-                                        padding: "12px 4px",
-                                        border: `1px solid ${transport === item.value ? "#2F5D50" : "#D5DED7"}`,
-                                        borderRadius: 10,
-                                        backgroundColor: transport === item.value ? "#E8F2EB" : "#FFFFFF",
-                                        color: "#123D32",
-                                        fontWeight: transport === item.value ? 700 : 400,
-                                        cursor: "pointer"
-                                    }}
-                                >
-                                    <span aria-hidden="true" style={{ display: "block", fontSize: 22 }}>{item.icon}</span>
-                                    {item.label}
-                                </button>
-                            ))}
-                        </div>
                     </div>
                 </div>
                 {/* recommend-right 종료 */}
@@ -366,11 +377,17 @@ function RecommendForm({
                         )}
                         {/* 상위 감정 목록 */}
                         <div className="emotion-category-list">
-                            {Object .entries(emotionLabels).map(
-                                ([code , category]) => (
-                                    <button key={code} type="button" className={`emotion-category-btn ${
-                                        activeEmotionCategory === code? "active" : ""
-                                    }`} onClick={()=> toggleEmotionCategory(code)}> {category.name}</button>
+                            {Object.entries(emotionLabels).map(
+                                ([code , category])=> (
+                                    <button key={code} type="button" className={`emotion-category-btn${
+                                        activeEmotionCategory === code ? "active" : "" 
+                                    }`} onClick={()=> toggleEmotionCategory(code)}>
+                                    <span aria-hidden="true">
+                                        {EMOTION_ICONS[category.name]}
+                                    </span>
+                                        {" "}
+                                        {category.name}  
+                                    </button>
                                 )
                             )}
 
@@ -378,7 +395,7 @@ function RecommendForm({
                             {/* 세부 감정 목록 */}
                             {activeEmotionCategory && (
                                 emotionLabels[activeEmotionCategory] && (
-                                    <div className="emotion-detail-btn">
+                                    <div className="emotion-detail-list">
                                         <h4>세부 감정을 선택해 주세요.</h4>
                                         {emotionLabels[activeEmotionCategory].emotions.map(
                                             (emotion)=> (
@@ -403,7 +420,7 @@ function RecommendForm({
                     className="recommend-button"
                     onClick={handleRecommend}
                 >
-                    AI 여행 상담 및 추천받기
+                   ✨ 맞춤 여행 추천받기
                 </button>
 
             </div>

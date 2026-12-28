@@ -1,211 +1,136 @@
+/* 여행 추천 폼 공통 스타일 */
 
-/* =========================================
-   1. 추천 설정 카드
-   ========================================= */
+/* 01. 추천 카드와 제목 */
 .recommend-card {
     width: 100%;
-    max-width: none; /* 카드의 최대 너비 */
-    margin: 0 auto; /* 좌우 가운데 정렬 */
-    padding: 32px; /* 카드 내부 여백 */
+    max-width: none;
+    margin: 0 auto;
+    padding: 32px;
     box-sizing: border-box;
     font-family: sans-serif;
-
     background-color: #ffffff;
     border: 1px solid #e5eeec;
-    border-radius: 24px; /* 모서리 둥글게 */
+    border-radius: 24px;
     box-shadow: 0 8px 28px rgba(35, 75, 85, 0.08);
 }
 
-
-/* =========================================
-   2. 카드 제목
-   ========================================= */
 .recommend-title {
     margin: 0 0 32px;
     color: #183b46;
     font-size: 26px;
-    font-weight: 700; /* 글자 굵기 */
-    text-align: center; /* 가운데 정렬 */
+    font-weight: 700;
+    text-align: center;
 }
 
-
-/* =========================================
-   3. 여행 카테고리 버튼 영역
-   ========================================= */
+/* 02. AI 맞춤 여행 및 테마 여행 탭 */
 .category-tabs {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-
     width: 100%;
     max-width: 800px;
     margin: 0 auto 28px;
     padding: 6px;
-
     background-color: #F0F3FD;
     border: 1px solid #D5DED7;
     border-radius: 50px;
     box-sizing: border-box;
 }
 
-
-/* =========================================
-   4. 기본 카테고리 버튼
-   ========================================= */
 .category-tab {
     flex: 1;
     padding: 14px 20px;
     border: none;
     border-radius: 50px;
-
     background-color: transparent;
     color: #123D32;
-
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.25s ease;
 }
 
-
-/* =========================================
-   5. 선택된 카테고리 버튼
-   ========================================= */
 .category-tab.active {
     background: linear-gradient(135deg, #287A50, #06483C);
     color: #FFFFFF;
     box-shadow: 0 3px 6px rgba(6, 72, 60, 0.2);
 }
 
-
-/* =========================================
-   6. 마우스를 올렸을 때
-   ========================================= */
 .category-tab:hover {
     border-color: #2563eb;
 }
-/* 6. 마우스 효과 */
+
 .category-tab:hover:not(.active) {
     background-color: #E0EAE1;
 }
 
-
-/* =========================================
-   7. 추천 입력창
-   ========================================= */
+/* 03. 여행 요청 입력 및 글자 수 */
 .recommend-input {
     width: 100%;
     min-height: 280px;
     padding: 14px 16px;
-
     border: 1px solid #D5DED7;
     border-radius: 12px;
     background-color: #FFFFFF;
-
     box-sizing: border-box;
     font-size: 15px;
     font-family: inherit;
     line-height: 1.7;
     resize: vertical;
 }
-/* 여행 요청 안내 문구 */
-.query-description{
-    margin:  0 0 12px ;
+
+.query-description {
+    margin: 0 0 12px;
     color: #4B5563;
     font-size: 14px;
 }
-/* 입력 글자 수 */
+
 .query-count {
     margin-top: 6px;
     text-align: right;
     font-size: 12px;
-    color:#6B7280;
+    color: #6B7280;
 }
 
-
-
-
-/* =========================================
-   8. 추천 실행 버튼
-   ========================================= */
+/* 04. 추천 실행 및 결과 */
 .recommend-submit {
     width: 100%;
     padding: 14px;
-
     background-color: #2563eb;
     color: #ffffff;
-
     border: none;
     border-radius: 10px;
-
     font-size: 15px;
     cursor: pointer;
 }
 
-
-/* =========================================
-   9. 추천 결과 영역
-   ========================================= */
 .recommend-result {
     margin-top: 24px;
     padding: 15px;
-
     background-color: #f8fafdf4;
     border: 1px solid #bbf7d8;
     border-radius: 10px;
-
     font-size: 14px;
 }
 
-
-/* =========================================
-   10. 모바일 화면 대응
-   ========================================= */
-@media (max-width: 680px) {
-
-    .recommend-card {
-        padding: 20px;
-        border-radius: 18px;
-    }
-
-    .recommend-title {
-        font-size: 24px;
-    }
-
-    .category-tabs {
-        gap: 8px;
-        flex-wrap: wrap; /* 공간이 부족하면 다음 줄로 */
-    }
-
-    .category-tab {
-        padding: 10px 14px;
-        font-size: 14px;
-    }
-}
-
-
-/* 11. 현재 위치 박스 */
+/* 05. 현재 위치와 출발지 */
 .location-box {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 10px;
-
     padding: 16px;
     margin-bottom: 28px;
-
     background-color: #f8fafc;
     border: 1px solid #e2e8f0;
     border-radius: 14px;
 }
 
-/* 위치 아이콘 */
 .location-icon {
     font-size: 22px;
 }
 
-/* 위치 안내 글자 */
 .location-box strong {
     color: #183b46;
     font-size: 15px;
@@ -217,15 +142,12 @@
     font-size: 13px;
 }
 
-/* 현재 위치 버튼 */
 .location-button {
     margin-left: auto;
     padding: 9px 14px;
-
     background-color: #ffffff;
     border: 1px solid #2563eb;
     border-radius: 9px;
-
     color: #2563eb;
     font-weight: 600;
     cursor: pointer;
@@ -235,7 +157,7 @@
     background-color: #eff6ff;
 }
 
-/* 12. 여행 요청 입력 영역 */
+/* 06. 입력 안내 및 포커스 */
 .query-section {
     margin-top: 24px;
 }
@@ -243,34 +165,28 @@
 .query-label {
     display: block;
     margin-bottom: 10px;
-
     color: #183b46;
     font-size: 16px;
     font-weight: 700;
 }
 
-/* 입력창에 포커스가 있을 때 */
 .recommend-input:focus {
     outline: none;
     border-color: #2563eb;
     box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
 }
 
-/* 13. AI 상담 시작 버튼 */
+/* 07. AI 여행 추천 버튼 */
 .recommend-button {
     width: 100%;
     margin-top: 24px;
     padding: 16px;
-
     background: linear-gradient(135deg, #287A50, #06483C);
     color: #ffffff;
-
     border: none;
     border-radius: 12px;
-
     font-size: 16px;
     font-weight: 700;
-
     cursor: pointer;
     transition: all 0.25s ease;
 }
@@ -284,24 +200,7 @@
     transform: translateY(0);
 }
 
-/* 14. 모바일 화면 대응 */
-@media (max-width: 680px) {
-    .location-box {
-        gap: 8px;
-    }
-
-    .location-button {
-        margin-left: 0;
-        width: 100%;
-    }
-
-    .recommend-button {
-        font-size: 15px;
-    }
-}
-
-
-/* 기본 테마 버튼 */
+/* 08. 테마 버튼 */
 .theme_button {
     padding: 12px 20px;
     border: 1px solid #d1d5db;
@@ -313,7 +212,6 @@
     transition: all 0.2s ease;
 }
 
-/*선택한 테마버튼 */
 .theme_button.active {
     background-color: #2F5D50;
     color: #ffffff;
@@ -321,7 +219,7 @@
     font-weight: 600;
 }
 
-/* 15. 여행 요청 및 조건 좌우 배치 */
+/* 09. 추천 폼 배치 */
 .recommend-layout {
     display: grid;
     grid-template-columns: 1.2fr 1fr;
@@ -329,24 +227,17 @@
     align-items: start;
 }
 
-/* 왼쪽 여행 요청 영역 */
-.recommend-left{
+.recommend-left {
     min-width: 0;
 }
 
-/* 모바일에서는 세로 배치 */
-@media (max-width: 768px) {
-    .recommend-layout {
-        grid-template-columns: 1fr;
-        gap: 16px;
-    }
-}
-/* 16-4. 여행 조건 선택창 */
+/* 10. 여행 조건 선택 */
 .travel-options {
     display: grid;
-    grid-template-columns: 1fr 1fr ;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
 }
+
 .travel-option-field {
     display: flex;
     flex-direction: column;
@@ -359,7 +250,8 @@
     font-weight: 700;
     color: #123D32;
 }
-.travel-option-field select{
+
+.travel-option-field select {
     width: 100%;
     padding: 12px;
     border: 1px solid #D5DED7;
@@ -370,12 +262,14 @@
     box-sizing: border-box;
     cursor: pointer;
 }
-.travel-option-field select:focus{
+
+.travel-option-field select:focus {
     outline: none;
     border-color: #2F5D50;
 }
-/* 16-5. 여행 기간 및 예산 슬라이더 */
-.travel-range{
+
+/* 11. 기간 및 예산 슬라이더 */
+.travel-range {
     width: 100%;
     height: 8px;
     margin: 12px 0;
@@ -383,8 +277,8 @@
     cursor: pointer;
     box-sizing: border-box;
 }
-/* 16-6. 슬라이더 눈금 표시 */
-.range-labels{
+
+.range-labels {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -392,7 +286,8 @@
     font-size: 11px;
     color: #6B7280;
 }
-/* 16-7. 예산 직접 입력창 */
+
+/* 12. 예산 직접 입력 */
 .budget-input {
     width: 100%;
     padding: 12px;
@@ -403,22 +298,14 @@
     font-weight: 600;
     box-sizing: border-box;
 }
+
 .budget-input:focus {
     outline: none;
     border-color: #2F5D50;
     box-shadow: 0 0 0 3px rgba(47, 93, 80, 0.12);
 }
 
-
-
-/* 6. 작은 모바일 화면 대응 */
-@media (max-width: 480px) {
-    .travel-options {
-        grid-template-columns: 1fr;
-        gap: 12px;
-    }
-}
-/* 17-1. 맞춤 여행 전체 영역 */
+/* 13. 맞춤 여행과 이동 거리 */
 .custom-travel-section {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -429,34 +316,32 @@
     border: 1px solid #D5DED7;
     border-radius: 12px;
 }
-/* 17-2. 개별 맞춤 여행 설정 */
-.custom-travel-field{
+
+.custom-travel-field {
     display: flex;
     flex-direction: column;
     gap: 10px;
     min-width: 0;
 }
 
-/* 17-3. 맞춤 여행 제목 */
-.custom-travel-field label{
+.custom-travel-field label {
     font-size: 15px;
     font-weight: 700;
     color: #123D32;
 }
 
-/* 17-4. 최대 이동 거리 표시 */
-.custom-travel-field strong{
+.custom-travel-field strong {
     font-size: 16px;
     color: #2F5D50;
 }
-/* 17-5. 이동 거리 슬라이더 */
-.custom-travel-field input[type="range"]{
+
+.custom-travel-field input[type="range"] {
     width: 100%;
     accent-color: #2F5D50;
     cursor: pointer;
 }
-/* 17-6. 이동 수단 선택창 */
-.custom-travel-field select{
+
+.custom-travel-field select {
     width: 100%;
     padding: 12px;
     border: 1px solid #D5DED7;
@@ -468,14 +353,7 @@
     cursor: pointer;
 }
 
-/* 17-7. 모바일 화면 대응 */
-@media (max-width: 768px) {
-    .custom-travel-section {
-        grid-template-columns: 1fr;
-    }
-}
-
-/*감정 키워드 선택 영역*/
+/* 14. 감정 선택 영역 */
 .emotion-section {
     margin: 24px 0;
     padding: 20px;
@@ -483,47 +361,49 @@
     border: 1px solid #D5DED7;
     border-radius: 16px;
 }
+
 .emotion-section h3 {
     margin: 0 0  8px;
     font-size: 17px;
     color: #123D32;
 }
-.emotion-description{
+
+.emotion-description {
     margin: 0 0 16px;
     font-size: 14px;
     color: #6B7280;
 }
-/* 상위 감정 버튼 목록 */
-.emotion-category-list{
+
+/* 15. 상위 감정 */
+.emotion-category-list {
     display: flex;
     flex-wrap: wrap;
     gap: 16px;
 }
-/* 상위 감정 버튼 */
-.emotion-category-btn{
+
+.emotion-category-btn {
     padding: 10px 20px;
     border: 1px solid #D5DED7;
-    border-radius:  24px;
+    border-radius: 24px;
     background-color: #FFFFFF;
     color: #123D32;
     cursor: pointer;
     transition: all 0.2s ease;
 }
 
-/* 상위 감정 선택 상태 */
-.emotion-category-btn.active{
+.emotion-category-btn.active {
     background-color: #2F5D50;
-    border-color:#2F5D50 ;
+    border-color: #2F5D50;
     font-weight: 600;
     color: #FFFFFF;
 }
-/* 마우스 효과 */
-.emotion-category-btn:hover{
+
+.emotion-category-btn:hover {
     border-color: #2F5D50;
 }
 
-/*세부 감정 목록*/
-.emotion-detail-list{
+/* 16. 세부 감정 */
+.emotion-detail-list {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
@@ -531,16 +411,16 @@
     padding-top: 16px;
     border-top: 1px solid #D5DED7;
 }
-/* 세부 감정 제목 */
+
 .emotion-detail-list h4 {
     width: 100%;
     margin: 0 0 4px;
     font-size: 14px;
     color: #123D32;
 }
-/* 세부 감정 버튼 */
+
 .emotion-detail-btn {
-    padding:8px 16px;
+    padding: 8px 16px;
     border: 1px solid #D5DED7;
     border-radius: 20px;
     background-color: #FFFFFF;
@@ -549,32 +429,31 @@
     cursor: pointer;
     transition: all 0.2s ease;
 }
-/* 세부 감정 선택 상태 */
-.emotion-detail-btn.active{
+
+.emotion-detail-btn.active {
     background-color: #E8F2EB;
     border-color: #2F5D50;
     color: #123D32;
     font-weight: 600;
 }
-/* 마우스 효과 */
+
 .emotion-detail-btn:hover {
     border-color: #2F5D50;
 }
-/* 18. 테마 여행 선택 영역*/
-/* 상위 테마 버튼 목록 */
-.theme-list{
+
+/* 17. 테마 및 세부 키워드 */
+.theme-list {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
     align-content: flex-start;
 }
-/* 테마 버튼 마우스 효과 */
-.theme_button:hover{
+
+.theme_button:hover {
     border-color: #2F5D50;
 }
 
-/* 세부 여행 키워드 목록 */
-.theme-keyword-list{
+.theme-keyword-list {
     width: 100%;
     display: flex;
     flex-wrap: wrap;
@@ -583,24 +462,24 @@
     padding: 16px;
     border-top: 1px solid #D5DED7;
 }
-/* 세부 여행 키워드 제목 */
+
 .theme-keyword-list h4 {
     width: 100%;
     margin: 0 0 8px;
     font-size: 15px;
     color: #123D32;
 }
-/* 세부 여행 키워드 버튼 */
-.theme-keyword-list .theme_button{
+
+.theme-keyword-list .theme_button {
     padding: 8px 16px;
 }
-/* 세부 여행 키워드 선택 상태 */
-.theme-keyword-list .theme_button.active{
+
+.theme-keyword-list .theme_button.active {
     background-color: #E8F2EB;
     border-color: #2F5D50;
     color: #123D32;
 }
-/* 여행 테마 제목 */
+
 .theme-title {
     width: 100%;
     margin: 0;
@@ -609,14 +488,9 @@
     color: #123D32;
 }
 
-/* 여행 테마 안내 문구 */
-.theme-description{
+.theme-description {
     width: 100%;
     margin: 0 0 8px;
     font-size: 14px;
     color: #6B7280;
 }
-
-
-
-

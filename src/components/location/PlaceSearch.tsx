@@ -2,6 +2,7 @@ import { useState } from "react";
 import { searchPlaces } from "../../services/placeService";
 import type { PlaceLocation } from "../../types/location";
 import "./PlaceSearch.css";
+import "../../mobile/RecommendForm.mobile.css";
 
 interface PlaceSearchProps{
     placeholder?: string;

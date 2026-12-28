@@ -8,6 +8,9 @@ import AiChatSection from "./AiChatSection";
 
 // 사용자의 현재 위치를 가져오는 커스텀 훅
 import useGeolocation from "../../hooks/useGeolocation";
+import "../../mobile/Main.mobile.css";
+import { Link } from "react-router-dom";
+import mumuMungi from "../../assets/mumu_mungi.png";
 // 마스코트 
 
 /* ========================================
@@ -104,87 +107,18 @@ function Main(_props: MainProps) {
                     // 현재 위치 재조회 기능 (추후 구현)
                     onFindLocation={getLocation}
                 />
-
             </div>
 
-            {/* =================================
-                5. 무작정 서비스 소개 영역
-            ================================= */}
-
-            <section className="main-intro">
-
-                {/* 왼쪽: AI 여행 도우미 소개 */}
-                <div className="main-intro-left">
-                    <img src={mumu} alt="무작정 AI 여행 마스코트 무무 "  className="mumu-character"/>
-                    {/*무무의 인사말 말풍선*/}
-                    <div className="mumu-message">
-                        <h2>안녕하세요!</h2>
-
-                        <p>무작정의 AI 여행 친구 무무에요!</p>
-
-                        <p>오늘 어디로 떠나 볼까요?</p>
-                    </div>
-
+            {/*무무와 뭉이 AI 상담 배너*/}
+            <Link to="/chat" className="main-chat-banner">
+                <img src={mumuMungi} alt="무무와 뭉이" className="chat-banner-image"/>
+                <div className="chat-banner-text">
+                    <h2>무무와 뭉이</h2>
+                    <p>여행 가이드와 AI 비서에게 물어보세요</p>
                 </div>
-
-                {/* 오른쪽: 무작정의 주요 서비스 */}
-                <div className="main-intro-right">
-
-                    <h2>무작정이 만드는 특별함</h2>
-
-                    {/* 세 가지 서비스 특징을 묶는 영역 */}
-                    <div className="main-features">
-
-                        {/* 첫 번째: AI 맞춤 여행 */}
-                        <div>
-                            {/* 아이콘 전용 영역 */}
-                            <div className="feature-icon">
-                                🧠
-                            </div>
-
-                            {/* 서비스 제목 */}
-                            <h3>AI 맞춤 여행</h3>
-
-                            {/* 서비스 설명 */}
-                            <p>
-                                취향에 맞는 여행지를
-                                추천해요.
-                            </p>
-                        </div>
-
-                        {/* 두 번째: 실제 장소 정보 */}
-                        <div>
-                            <div className="feature-icon">
-                                📍
-                            </div>
-
-                            <h3>실제 장소 정보</h3>
-
-                            <p>
-                                맛집과 관광지를 함께
-                                찾아드려요.
-                            </p>
-                        </div>
-
-                        {/* 세 번째: 힐링 케어 */}
-                        <div>
-                            <div className="feature-icon">
-                                💗
-                            </div>
-
-                            <h3>힐링 케어</h3>
-
-                            <p>
-                                지친 일상에 쉼표를
-                                선물해요.
-                            </p>
-                        </div>
-
-                    </div>
-                </div>
-
-            </section>
-
+                <span className="chat-banner-arrow"></span>
+            </Link>
+       
         </main>
     );
 }

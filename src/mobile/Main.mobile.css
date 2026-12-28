@@ -1,0 +1,88 @@
+/* 무작정 모바일 메인 화면 */
+@media (max-width: 767px) {
+    .main-content {
+    width: calc(100% - 24px);
+    max-width: 100%;
+    margin: -16px auto 0;
+    }
+
+    /* 메인 화면 하단 여백 */
+    .main-container {
+        padding-bottom: 8px;
+    }
+
+    .main-content {
+        width: calc(100% - 24px);
+        max-width: 100%;
+        margin: -16px auto 0;
+    }
+    .main-hero {
+        min-height: 240px;
+        padding: 24px 16px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0;
+        border-radius: 0;
+        background-image: linear-gradient(
+            to right, rgba(255,255 , 255, 0.95) 0%, 
+            rgba(255, 255, 255, 0.65) 35%,
+            transparent 70%
+        ),
+        url("../assets/hero_mobile.png");
+    }
+    .main-hero-image{
+        width: 170px;
+        flex-shrink: 0;
+    }
+    .main-hero-label{
+        display: none;
+    }
+    .main-hero-text h1 {
+        font-size: 24px;
+        font-weight: 900;
+        line-height: 1.3;
+        letter-spacing: -1.2px;
+        color: #063d06;
+    }
+    .main-hero-text p{
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 1.5;
+        margin-top: 12px;
+        color: #123D32;
+    }
+    /* 무무와 뭉이 모바일 상담 배너 */
+    .main-chat-banner {
+    width: calc(100% - 24px);
+    min-height: 100px;
+    margin: 16px auto;
+    padding: 0 12px 0 6px;
+    gap: 8px;
+    border-radius: 16px;
+    }
+
+    .chat-banner-image {
+    width: 46%;
+    max-width: 46%;
+    }
+
+    .chat-banner-text {
+    padding: 12px 0;
+    }
+
+    .chat-banner-text h2 {
+    font-size: 21px;
+    letter-spacing: -0.8px;
+    margin-bottom: 4px;
+    }
+
+    .chat-banner-text p {
+        font-size: 14px;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+
+    .chat-banner-arrow {
+        font-size: 26px;
+    }
+}

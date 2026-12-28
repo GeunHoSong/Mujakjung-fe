@@ -1,6 +1,7 @@
 
 import { Link } from "react-router-dom";
 import "./Footer.css";
+import "../mobile/Footer.mobile.css";
 
 function Footer() {
   return (
@@ -52,7 +53,7 @@ function Footer() {
         </div>
 
         {/* 정책 안내 */}
-        <div className="footer-section">
+        <div className="footer-section footer-policy">
           <h4>정책 안내</h4>
           <ul>
             <li>
