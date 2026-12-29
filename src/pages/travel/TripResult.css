@@ -1,0 +1,276 @@
+/* 1. 여행 추천 결과 전체 영역 */
+.mj-trip {
+    display: grid;
+    grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
+    grid-template-areas:
+        "heading stats"
+        "days map"
+        "actions actions";
+    gap: 24px;
+    width: 100%;
+    position: relative;
+    align-items: start;
+    color: #191F28;
+    box-sizing: border-box;
+    line-height: 1.6;
+    white-space: normal;
+}
+/* 2. 여행 제목 및 조건 영역 */
+.mj-heading {
+    grid-area: heading;
+    min-width: 0;
+}
+/* 여행 제목 */
+.mj-heading h3{
+    margin:  0 0  12px;
+    font-size:28px;
+    font-weight: 800;
+    color: #191F28;
+    letter-spacing: -0.8px;
+    line-height: 1.4;
+    word-break: keep-all;
+}
+/* 당일치기 및 숙박 기간 배지 */
+.mj-heading small{
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    margin-left: 8px;
+    border-radius: 30px;
+    background-color: #D9F5E5;
+    color: #07563C;
+    font-weight: 700;
+    vertical-align: middle;
+}
+/* 여행 조건 태그 */
+.mj-heading span{
+    display: inline-flex;
+    padding: 7px 12px;
+    margin: 0 6px 6px 0;
+    border-radius: 10px;
+    background-color: #F2F5F4;
+    color: #4E5968;
+    font-size: 14px;
+    font-weight: 500;
+}
+/* 여행 추천 설명 */
+.mj-heading p {
+    margin: 16px 0 0;
+    font-size: 15px;
+    color: #4E5968;
+    line-height: 1.8;
+    word-break: keep-all;
+}
+/* 3. 왕복 이동 정보 영역 */
+.mj-trip .route-summary{
+    grid-area: stats;
+    width: 100%;
+    margin: 0;
+    align-self: center;
+}
+/* 4. 여행 지도 영역 */
+.mj-map {
+    grid-area: map;
+    width: 100%;
+    height: 650px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 20px;
+    background-color: #F2F5F4;
+}
+/* 카카오 지도 */
+.trip-kakao-map{
+    width: 100%;
+    height: 100%;
+}
+/* 5. 모바일 전환 버튼 PC에서 숨기기 */
+.mj-tabs {
+    display: none;
+}
+/* 6. 여행 일정 목록 */
+.mj-days {
+    grid-area: days;
+    max-height: 650px;
+    overflow-y: auto;
+    padding-right: 10px;
+    min-width: 0;
+}
+/* 여행 일차 */
+.mj-days h4 {
+    margin: 0 0 16px ;
+    font-size: 20px;
+    font-weight: 800;
+    color: #2F5D50;
+}
+/* 7. 여행 일정 타임라인 */
+.mj-step{
+    position: relative;
+    padding-left:40px ;
+    padding-bottom: 20px;
+}
+/* 방문 순서 번호 */
+.mj-step > b{
+    position: absolute;
+    top:0;
+    left: 0;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #2F5D50;
+    color: #FFFFFF;
+    border-radius: 50%;
+    font-size: 14px;
+    z-index: 1;
+}
+/* 여행 장소 연결 점선 */
+.mj-step:not(:last-child)::before {
+    content: "";
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    left: 13px;
+    border-left: 2px solid #BDD9CC;
+}
+/* 모바일용 방문 시간 숨기기 */
+.mj-step > time {
+    display: none;
+}
+/* 8. 여행 장소 카드 */
+.mj-card {
+    display: grid;
+    grid-template-columns: 36% 1fr;
+    gap: 14px;
+    border: 1px solid #E5EBE8;
+    border-radius: 18px;
+    background-color: #FFFFFF;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+    box-sizing: border-box;
+}
+/* 여행지 사진 영역 */
+.mj-phot{
+    position: relative;
+    overflow: hidden;
+    min-height: 150px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #D9F5E5, #C3E7E8);
+}
+/* 여행지 사진 */
+.mj-photo img{
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+/* 여행지 내용 */
+.mj-body {
+    min-width: 0;
+}
+/* 방문 시간 */
+.mj-body time{
+    font-size: 14px;
+    font-weight: 700;
+    color: #2F5D50;
+}
+/* 여행지 이름 */
+.mj-body h5 {
+    margin: 6px 0;
+    font-size: 18px;
+    font-weight: 800;
+    color: #191F28;
+}
+/* 여행지 설명 */
+.mj-body p {
+    margin: 8px 0 12px;
+    font-size: 14px;
+    line-height: 1.6;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+/* 9. 찜 버튼 */
+.mj-heart {
+    float: right;
+    border: none;
+    background-color: transparent;
+    font-size: 25px;
+    color: #87958E;
+    cursor: pointer;
+}
+/* 찜 선택 상태 */
+.mj-heart[aria-pressed="true"]{
+    color: #F04452;
+}
+/* 10. 상세보기 및 장소 변경 버튼 */
+.mj-card-actions{
+    display: flex;
+    gap: 8px;
+}
+.mj-card-actions button{
+    flex: 1;
+    padding: 10px 4px;
+    border: 1px solid #D5DED7;
+    border-radius: 10px;
+    background-color: #FFFFFF;
+    color: #2F5D50;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+/* 장소 변경 버튼 */
+.mj-card-actions button:last-child {
+    background-color: #EAF3EB;
+}
+/* 11. 다시 추천 및 일정 저장 */
+.mj-actions{
+    grid-area: actions;
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 12px;
+}
+.mj-actions button {
+    flex: 1;
+    max-width: 360px;
+    min-height: 54px;
+    border: 1px solid #2F5D50;
+    border-radius: 14px;
+    background-color: #FFFFFF;
+    color: #2F5D50;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+}
+/* 일정 저장 버튼 */
+.mj-actions button:last-child {
+    background-color: #2F5D50;
+    color: #FFFFFF;
+}
+
+/* 12. 상세보기 팝업 */
+.mj-detail-dialog{
+    width: min(440px, 90vw);
+    max-height: 80vh;
+    padding: 24px;
+    border: none;
+    border-radius: 20px;
+    color: #191F28;
+    background-color: #FFFFFF;
+    box-sizing: border-box;
+}
+/* 팝업 뒷배경 */
+.mj-detail-dialog::backdrop {
+     background-color: rgba(0, 0, 0, 0.45);
+}
+/* 팝업 닫기 버튼 */
+.mj-close{
+    float: right;
+    border: none;
+    background: transparent;
+    color: #2F5D50;
+    cursor: pointer;
+    font-weight: 700;
+}

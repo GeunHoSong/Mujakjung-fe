@@ -1,5 +1,4 @@
-
-import React, { useState , useEffect, use } from "react";
+import React, { useState, useEffect } from "react";
 import "./RecommendForm.css";
 import PlaceSearch from "./location/PlaceSearch";
 import type { PlaceLocation } from "../types/location";
@@ -29,6 +28,7 @@ export interface TravelOptions {
     theme_keywords?: string[];
     max_distance_km?: number;
     transport?: string;
+    companion?: string;
 
     // 출발지 목적지 
     departure?: PlaceLocation;
@@ -84,8 +84,6 @@ function RecommendForm({
     const [budget, setBudget] =useState<number>(100000);
     const [isCustomBudget, setIsCustomBudget] = useState(false);
 
-    // 최대 이동 거리
-    const [maxDistance, setMaxDistance] =useState<number>(5);
 
     // 이동수단
     const [transport, setTransport] =useState<string>("car");
@@ -120,7 +118,7 @@ function RecommendForm({
                 // 조회할 감정 데이터 조회 
                 setEmotionLabels(labels);
             }catch (error){
-                console.error("김정 목록 조회 오류", error);
+                console.error("감정 목록 조회 오류", error);
                 setEmotionError("감정 목록을 불러오지 못했습니다");
             }finally{
                 setEmotionLoading(false)
@@ -154,6 +152,7 @@ function RecommendForm({
             budget,
             theme: selectedCategory === "테마 여행"? selectedTheme: undefined,
             transport,
+            companion, 
 
             // AI 맟춤 여행에서 선택한 감정 전달 
             emotions: selectedCategory.trim() === "AI 맞춤 여행"? selectedEmotions : [],
@@ -224,7 +223,6 @@ function RecommendForm({
                 )}
 
             </div>
-
             {/*10. 여행 요청 및 조건 좌우 배치*/}
 
             <div className="recommend-layout">
@@ -305,6 +303,8 @@ function RecommendForm({
 
                             </select>
                         </div>
+        
+                        
                         {/*동행자*/}
                         <div className="travel-option-field">
                             <label htmlFor="travel-companion">

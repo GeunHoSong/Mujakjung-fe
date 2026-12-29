@@ -1,5 +1,7 @@
 import { useEffect, useRef , useState } from "react";
 import { getCarRoute, getWalkRoute } from "../../services/routeService";
+import { data } from "react-router-dom";
+import { Flag } from "lucide-react";
 
 // ==========================================
 // 1. 여행 일정 데이터 타입
@@ -67,14 +69,18 @@ function ItineraryMap({
     const [tollFeeMissing, setTollFeeMissing] = useState(false);
     // 경로 조회 성공 구간 수
     const [successfulRoutes, setSuccessfulRoutes] = useState(0);
+    // 귀가 경로 조회 성공 여부
+    const [returnRouteSuccess, setReturnRouteSuccess] = useState(false);
 
     useEffect(() => {
         setRouterLoading(false);
         setTotalDistance(0);
         setTotalDuration(0);
         setTotalTollFee(0);
+        setTollFeeMissing(false);
         setFailedRoutes(0);
         setSuccessfulRoutes(0);
+        setReturnRouteSuccess(false);
         const kakaoMap = (window as any).kakao;
 
         // 지도 정리 및 중복 작업 방지
@@ -158,6 +164,23 @@ function ItineraryMap({
             // 여러 장소를 포함할 지도 영역
             const bounds =
                 new kakaoMap.maps.LatLngBounds();
+                // 지도 영역 크기 변경 감지
+                const resizeObserver = new ResizeObserver(()=>{
+                    if(cancelled || !mapElement.current) return;
+                    // 지도 크기 재 계산 
+                    map.relayout();
+                    //전체 여행 경로가 보이도록 조정
+                    if(!bounds.isEmpty()){
+                        map.setBounds(bounds);
+                    }
+                })
+                // 지도 영역 감시 시작
+                if(mapElement.current){
+                    resizeObserver.observe(mapElement.current);
+                }
+                cleanupTasks.push(()=>{
+                    resizeObserver.disconnect();
+                })
             // 4-1 사용자 지점 출발지 마커 생성 
             if (
                 departure && Number.isFinite(departure.latitude) &&
@@ -349,21 +372,29 @@ function ItineraryMap({
                             : [item]
                     )
                     : [courseItems];
-                    // 사용자 지점 출발지를 첫날 이동 경로의 추가 
-                    if(
-                        departure && Number.isFinite(departure.latitude) &&
-                        Number.isFinite(departure.longitude)&& 
-                        days.length> 0
+                    // 사용자 지점 출발지를 첫날 이동 경로의 추가
+                    // 출발지 및 귀가 경로 설정                  
+                    if(departure && Number.isFinite(departure.latitude) && Number.isFinite(departure.longitude)&&
+                    days.length> 0&& 
+                    days[0].length> 0
                     ){
-                        days[0] =[{
+                        // 출발지 정보 생성 
+                        const home={
                             place: departure.name,
                             latitude: departure.latitude,
                             longitude: departure.longitude,
                             address: departure.address,
                             category: "출발지"
-                        },
-                        ...days[0]
-                    ]
+                        };
+                        // 첫번째 일정에 출발지 추가 
+                        days[0] = [home, ...days[0]]
+                        // 당일 치기 자동차 여행 귀가 경로 추가 
+                        if(days.length ===1 && transport === "car"){
+                            days[0].push({
+                                ...home,
+                                category: "귀가"
+                            });
+                        }
                     }
 
                 // 날짜별 이동 경로 조회
@@ -380,6 +411,9 @@ function ItineraryMap({
                         // 현재 장소와 다음 장소
                         const start = day[i];
                         const end = day[i + 1];
+
+                        // 귀가 경로인지 확인 (추가)
+                        const isReturnRoute= end?.category === "귀가";
 
                         // 좌표 유효성 검사
                         if (
@@ -454,15 +488,16 @@ function ItineraryMap({
                         
 
                             // 실제 도로 경로 그리기
-                            const polyline =
-                                new kakaoMap.maps.Polyline({
-                                    map,
-                                    path,
-                                    strokeWeight: 5,
-                                    strokeColor: transport === "walk" ? "#2563EB" : "#2F5D50",
-                                    strokeOpacity: 0.9,
-                                    strokeStyle: "solid"
-                                });
+                            const polyline = new kakaoMap.maps.Polyline({
+                                map, 
+                                path,
+                                strokeWeight: 5,
+                                // 이동경로별 색상 구분 
+                                strokeColor: isReturnRoute ? "#F97316" : transport === "walk"? "#2563EB":"#2F5D50",
+                                strokeOpacity: 0.9,
+                                // 귀가 경로 점선 표시 
+                                strokeStyle: isReturnRoute ? "shortdsh": "solid"
+                            });
 
                             // 실제 도로 좌표를 지도 범위에 추가
                             for (const position of path) {
@@ -474,6 +509,9 @@ function ItineraryMap({
                                 polyline.setMap(null);
                             });
                             successCount++;
+                            if(isReturnRoute && !cancelled){
+                                setReturnRouteSuccess(true);
+                            }
 
                             // 경로 조회 결과 확인
                             console.log(
@@ -527,6 +565,7 @@ function ItineraryMap({
                     setTotalDistance(distanceSum);
                     setTotalDuration(durationSum);
                     setTotalTollFee(tollFeeSum);
+                    setTollFeeMissing(missingTollFee);
                     setFailedRoutes(failedCount);
                     setSuccessfulRoutes(successCount);
                     // 경로 조회 완료 
@@ -565,61 +604,120 @@ function ItineraryMap({
 
     }, [itinerary, transport, departure]);
 
+     // ==========================================
+    // 10. 여행 이동 정보 및 지도 화면
     // ==========================================
-    // 10. 지도 화면
-    // ==========================================
+
+    const roundedMinutes = Math.round(totalDuration);
+    const hours = Math.floor(roundedMinutes / 60);
+    const minutes = roundedMinutes % 60;
+
+    const isRoundTrip =
+        returnRouteSuccess && failedRoutes === 0;
+
     return (
         <>
-        <div
-            ref={mapElement}
-            style={{
-                width: "100%",
-                height: "320px",
-                marginTop: "16px",
-                borderRadius: "12px",
-                overflow: "hidden"
-            }}
-        />
-        {/* 여헹 이동 정보*/}
-        {(transport === "car" || transport === "walk")&& (
-            <div className="route-summary">
-                <h3>여행 이동 정보</h3>
-                {routerLoading? (
-                    <p>실제 이동 경로를 계산하고 있습니다....</p>
-                ): successfulRoutes> 0 ?(
-                    <>
-                    <p>
-                        이동 거리 : {totalDistance.toFixed(1)}km
-                    </p>
-                    <p>
-                        예상 이동 시간:
-                        {Math.floor(totalDuration/ 60)} 시간 {""}
-                        {Math.round(totalDuration % 60)}분
-                    </p>
-                    {transport === "car" && (
-                        <p>
-                            예상 통행료:
-                            {totalTollFee.toLocaleString()}원
-                            {tollFeeMissing && "(일부 정보 누락)"}
-                        </p>
-                    )}
-                    {failedRoutes > 0 && (
-                        <p>
-                            일부 이동 경로({failedRoutes}개)를 조회하지 못했습니다.
-                        </p>
-                    )}
-                    <small>
-                        조회된 이동 구간 기존이며 복귀 경로는 포함 되지 않습니다.
-                    </small>
-                    </>
-                ):(
-                    <p>조회된 이동 경로가 없습니다</p>
-                )}
+            {/* 여행 이동 정보 */}
+            {(transport === "car" || transport === "walk") && (
+                <div className="route-summary">
 
-            </div>
-        )}
+                    {routerLoading ? (
+                        <p className="route-loading">
+                            이동 경로를 계산하고 있어요.
+                        </p>
+                    ) : successfulRoutes > 0 ? (
+                        <>
+                            {/* 이동 정보 카드 */}
+                            <div className="route-info-grid">
+
+                                {/* 이동 거리 */}
+                                <div className="route-info-item">
+                                    <span className="route-info-label">
+                                        {isRoundTrip
+                                            ? "왕복 거리"
+                                            : "이동 거리"}
+                                    </span>
+
+                                    <strong className="route-info-value">
+                                        {totalDistance.toFixed(1)}km
+                                    </strong>
+                                </div>
+
+                                {/* 이동 시간 */}
+                                <div className="route-info-item">
+                                    <span className="route-info-label">
+                                        이동 시간
+                                    </span>
+
+                                    <strong className="route-info-value">
+                                        {hours > 0 && `${hours}시간 `}
+                                        {minutes}분
+                                    </strong>
+                                </div>
+
+                                {/* 자동차 통행료 */}
+                                {transport === "car" && (
+                                    <div className="route-info-item">
+                                        <span className="route-info-label">
+                                            예상 통행료
+                                        </span>
+
+                                        <strong className="route-info-value">
+                                            {tollFeeMissing
+                                                ? "일부 미확인"
+                                                : `${totalTollFee.toLocaleString()}원`}
+                                        </strong>
+                                    </div>
+                                )}
+
+                            </div>
+
+                            {/* 경로 조회 실패 안내 */}
+                            {failedRoutes > 0 && (
+                                <p className="route-warning">
+                                    {failedRoutes}개 구간을 제외한
+                                    이동 정보입니다.
+                                </p>
+                            )}
+
+                            {/* 왕복 경로 안내 */}
+                            {isRoundTrip && (
+                                <div className="route-legend">
+
+                                    <span className="route-outbound">
+                                        가는 길
+                                    </span>
+
+                                    <span className="route-return">
+                                        돌아오는 길
+                                    </span>
+
+                                </div>
+                            )}
+                        </>
+                    ) : (
+                        <p className="route-empty">
+                            조회된 이동 경로가 없습니다.
+                        </p>
+                    )}
+
+                </div>
+            )}
+
+            {/* 카카오 지도 */}
+            <div
+                ref={mapElement}
+                className="trip-kakao-map"
+                style={{
+                    width: "100%",
+                    height: "320px",
+                    marginTop: "16px",
+                    borderRadius: "16px",
+                    overflow: "hidden"
+                }}
+            />
+
         </>
-
     );
 }
 

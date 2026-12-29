@@ -1,0 +1,48 @@
+/*   모바일 여행 이동 정보 카드*/
+@media screen and (max-width: 768px){
+    .route-summary {
+        margin: 16px 0;
+    }
+    .route-info-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        padding: 18px 0;
+        border-radius: 16px;
+    }
+     .route-info-item{
+        gap: 6px;
+        padding: 0 4px;
+     }
+
+      .route-info-label{
+        font-size: 12px;
+        font-weight: 500;
+      }
+      .route-info-value{
+        font-size: clamp(13px, 3.8vw, 18px);
+        font-weight: 800;
+        letter-spacing: -0.5;
+        text-align: center;
+        word-break: keep-all;
+      }
+      .route-legend{
+        justify-content: center;
+        gap: 18px;
+        margin-top: 14px;
+    }
+    .route-outbound,
+    .route-return{
+        font-size: 12px;
+    }
+    .route-outbound::before,
+    .route-return::before{
+        width: 24px;
+    }
+    .route-warning{
+        font-size: 12px;
+        padding: 10px;
+    }
+
+
+
+
+}

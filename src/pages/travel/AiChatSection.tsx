@@ -1,10 +1,12 @@
 
 import React, { useState, useEffect, useRef } from "react";
-import { useNavigate } from "react-router-dom";
-import ItineraryMap from "./ItineraryMap";
+
+import TripResult from "./TripResult";
 import RecommendForm, { type TravelOptions } from "../../components/RecommendForm";
 import "./AiChatSection.css";
-
+import "../../mobile/AiChatSection.mobile.css";
+import "./TripResult.css";
+import "../../mobile/TripResult.mobile.css";
 const AI_URL = import.meta.env.VITE_AI_URL;
 // 1. 부모 컴포넌트에서 전달받는 Props
 interface AiChatSectionProps {
@@ -33,18 +35,6 @@ interface ItineraryDay {
     day: number;
     courses: ItineraryItem[];
 }
-interface ScheduleItem {
-    time: string;
-    place: string;
-    description: string;
-    category: string;
-    address?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    recommendation_reason?: string | null;
-}
-
-
 // 4. 추천 API 응답 타입
 interface RecommendationResponse {
     title?: string;
@@ -54,11 +44,17 @@ interface RecommendationResponse {
 
 
 // 5. 채팅 메시지 타입
-interface Message {
+export interface Message {
+    retry?: { query: string; options: TravelOptions | null; tags: string[] };
     sender: "user" | "ai";
     text: string;
     recommendation?: RecommendationResponse;
     transport?: string;
+    // 여행 조건 정보 
+    duration?: number;
+    companion?: string;
+    theme?: string;
+    budget?: number;
     // 출발지 정보 
     departure?:{
         name: string;
@@ -76,7 +72,7 @@ function AiChatSection({
     setSelectedTags,
     onFindLocation
 }: AiChatSectionProps) {
-    const navigate = useNavigate();
+
     const messageEndRef = useRef<HTMLDivElement | null>(null);
 
     const [input, setInput] = useState("");
@@ -95,33 +91,21 @@ function AiChatSection({
 
     // 7. 메시지나 로딩 상태가 바뀌면 채팅창 아래로 이동
     useEffect(() => {
+        const last = message[message.length - 1];
+        if (last?.recommendation?.itinerary?.some(day => day.courses.length)) {
+            messageEndRef.current?.parentElement?.querySelectorAll(".mj-trip")
+                .forEach((node, i, list) => {
+                    if (i === list.length - 1) node.scrollIntoView({ block: "start" });
+                });
+            return;
+        }
         messageEndRef.current?.scrollIntoView({
             behavior: "smooth"
         });
     }, [message, loading]);
 
-    // 9. 질문에서 실제 사용자 요청 추출
-    const extractQuery = (text: string): string => {
-        const match = text.match(/사용자 요청:\s*([\s\S]*?)(?:\n|$)/);
-        return match ? match[1].trim() : text.trim();
-    };
-
-    // 10. 질문에 포함된 선호 태그 추출
-    const extractTags = (text: string): string[] => {
-        const match = text.match(/선호 태그:\s*(.*)/);
-
-        if (!match || match[1].includes("특별한 태그 없음")) {
-            return [];
-        }
-
-        return match[1]
-            .split(/[#,]/)
-            .map((tag) => tag.trim())
-            .filter(Boolean);
-    };
-
     // 11. AI 대화와 여행 장소 추천 요청
-    const handleSendToAI = async (userQuery: string, options:TravelOptions | null = travelOptions) => {
+    const handleSendToAI = async (userQuery: string, options:TravelOptions | null = travelOptions, tags: string[] = selectedTags) => {
     if (loading) return;
     // 직접 선택한 출발지를 우선 사용 
     const departureLatitude =  options?.departure?.latitude ?? latitude
@@ -133,7 +117,7 @@ function AiChatSection({
         return;
 
     }
-    const tags = selectedTags;
+
 
     if (!userQuery.trim()) return;
     setLoading(true);
@@ -158,7 +142,8 @@ function AiChatSection({
     `여행 기간: ${duration}일\n` +
     `여행 예산: ${options?.budget ?? "미지정"}\n` +
     `여행 테마: ${options?.theme ?? "미지정"}\n` +
-    `최대 이동 거리: ${options?.max_distance_km ?? "제한 없음"}\n` +
+    `최대 이동 거리: ${options?.max_distance_km ?? "자동 설정"}\n` +
+    `동행자:${options?.companion ??"미지정"}\n`+
     `이동수단: ${options?.transport ?? "미지정"}\n` +
     `사용자 요청: ${userQuery}`;
     // 아래쪽 기존 코드부터는 그대로 유지
@@ -198,8 +183,10 @@ function AiChatSection({
                         budget: options?.budget,
                         theme: options?.theme,
                         theme_keywords: options?.theme_keywords ?? [],
+
                         max_distance_km: options?.max_distance_km,
-                        transport:options?.transport
+                        transport:options?.transport,
+                        companion: options?.companion
                     })
                 })
             ]);
@@ -236,7 +223,6 @@ function AiChatSection({
                     aiText= `${recommendationData.summary ?? "맞춤 여행 일정 준비 했어요"}\n\n`+ `추천 여행 코스: ${placeName}`
                 }
 
-                console.log("AI 여행 추천 성공:", recommendation);
             } else {
                 const errorText = await recommendResponse.text();
 
@@ -257,8 +243,13 @@ function AiChatSection({
                 {
                     sender: "ai",
                     text: aiText,
+                    retry: { query: userQuery, options, tags: [...tags] },
                     recommendation, 
                     transport: options?.transport,
+                    duration,
+                    companion: options?.companion,
+                    theme: options?.theme,
+                    budget: options?.budget,
                     // 출발지 정보 저장 
                     departure: {
                         name: options?.departure?.name ?? "현재 위치",
@@ -301,7 +292,6 @@ function AiChatSection({
     }
 
     // 여행 옵션 전달 확인
-    console.log("RecommendForm에서 받은 여행 옵션:", options);
 
     // 여행 옵션 저장
     setTravelOptions(options);
@@ -330,11 +320,6 @@ function AiChatSection({
         void handleSendToAI(userQuery);
     };
 
-    // 16. AI 추천 일정 콘솔 확인
-    console.log(
-        "AI 추천 일정:",
-        message.map((msg) => msg.recommendation?.itinerary)
-    );
 
     
 return (
@@ -397,191 +382,12 @@ return (
                                 msg.recommendation ? "has-recommendation" : ""
                             }`}  >
 
-                                {/* 8. 사용자 질문 또는 AI 답변 */}
-                                <div>{msg.text}</div>
-
-
-                                {/* =====================================
-                                    9. AI 추천 결과 영역
-                                    - 추천 제목
-                                    - 전체 일정 설명
-                                    - 지도
-                                    - 날짜별 장소 카드
-                                ===================================== */}
-                                {msg.sender === "ai" &&
-                                    msg.recommendation && (
-
-                                    <div className="ai-recommend-result" >
-
-                                        {/* 추천 제목 */}
-                                        <h3 className="ai-recommend-title">
-                                            {msg.recommendation.title ||
-                                                "맞춤 추천 장소"}
-                                        </h3>
-
-
-                                        {/* 전체 추천 일정 설명 */}
-                                        {msg.recommendation.summary && (
-                                            <p className="ai-recommend-summary">
-                                                {msg.recommendation.summary}
-                                            </p>
-                                        )}
-
-
-                                        {/* 10. 여행 경로 지도 */}
-                                        {msg.recommendation.itinerary &&
-                                            msg.recommendation.itinerary.length > 0 && (
-
-                                            <div className="ai-itinerary-map">
-                                                <ItineraryMap itinerary={msg.recommendation.itinerary}
-                                                transport={msg.transport}
-                                                departure={msg.departure}
-                                                />
-                                            </div>
-                                        )}
-
-
-                                        {/* =====================================
-                                            11. 날짜별 여행 일정
-                                            - 1일 차, 2일 차
-                                            - 각 날짜의 장소 목록
-                                        ===================================== */}
-                                        {msg.recommendation.itinerary?.map(
-                                            (dayItem) => (
-
-                                                <div key={dayItem.day} className="ai-itinerary-day">
-
-                                                    <h4 className="ai-itinerary-day-title">
-                                                         {dayItem.day}일 차
-                                                    </h4>
-
-
-                                                    {/* 해당 날짜의 장소 목록 */}
-                                                    {dayItem.courses.map(
-                                                        (item, itemIndex) => (
-
-                                                            <div
-                                                                key={`${item.place || "place"}-${itemIndex}`} className="ai-place-card"
-                                                            >
-                                                                {/*관광지 이미지 */}
-                                                                {item.image_url && (
-                                                                    <img src={item.image_url} alt={item.place} className="ai-place-image"
-                                                                    
-                                                                    />
-                                                                )}
-
-                                                                {/* 장소 이름 */}
-                                                                <h4 className="ai-place-title">
-                                                                    {itemIndex + 1}.{" "}
-                                                                    {item.place ||
-                                                                        "장소명 없음"}
-                                                                </h4>
-
-
-                                                                {/* 장소 카테고리 */}
-                                                                {item.category && (
-                                                                    <p className="ai-place-info">
-                                                                        {item.category}
-                                                                    </p>
-                                                                )}
-
-
-                                                                {/* 방문 시간 */}
-                                                                {item.time && (
-                                                                    <p className="ai-place-info">
-                                                                        {item.time}
-                                                                    </p>
-                                                                )}
-
-
-                                                                {/* 장소 주소 */}
-                                                                {item.address && (
-                                                                    <p className="ai-place-address ">
-                                                                        {item.address}
-                                                                    </p>
-                                                                )}
-
-
-                                                                {/* 장소 설명 */}
-                                                                {item.description && (
-                                                                    <p className="ai-place-description">
-                                                                        {item.description}
-                                                                    </p>
-                                                                )}
-
-
-                                                                
-                                                                {/* 추천 이유 */}
-                                                                    {item.recommendation_reason && (
-                                                                        <p className="ai-place-reason">
-                                                                            추천 이유: {item.recommendation_reason}
-                                                                        </p>
-                                                                            )}
-
-
-                                                                {/* 위치 좌표 확인 */}
-                                                                {item.latitude != null &&
-                                                                    item.longitude != null && (
-
-                                                                    <p className="ai-place-conrdinate">
-                                                                        위치 좌표 확인 완료
-                                                                    </p>
-                                                                )}
-
-                                                            </div>
-                                                        )
-                                                    )}
-
-                                                </div>
-                                            )
-                                        )}
-
-
-                                        {/* 추천 일정이 없는 경우 */}
-                                        {(!msg.recommendation.itinerary ||
-                                            msg.recommendation.itinerary.length === 0) && (
-
-                                            <p className="ai-recommend-empty">
-                                                추천 장소가 없어요.
-                                                검색 결과와 서버 응답을 확인해 주세요.
-                                            </p>
-                                        )}
-
-                                    </div>
-                                )}
-
-
-                                {/* =====================================
-                                    12. 여행 일정 저장 버튼
-                                    - 실제 장소 일정이 있을 때만 표시
-                                ===================================== */}
-                                {msg.sender === "ai" &&
-                                    msg.recommendation?.itinerary &&
-                                    msg.recommendation.itinerary.length > 0 &&
-                                    msg.recommendation.itinerary.some(
-                                        (day) => day.courses.length > 0
-                                    ) && (
-
-                                    <div className="ai-save-area">
-                                        <button type="button"onClick={() =>navigate("/travel/TravelSave",
-                                                    {
-                                                        state: {
-                                                            travelData:{
-                                                                 ...msg.recommendation,
-                                                                transport: msg.transport,
-                                                                departure: msg.departure
-                                                            }
-                                                        }
-                                                    }
-                                                )
-                                            }
-                                           className="ai-save-button"
-                                        >
-                                            이 일정을 AI 여행 저장하기
-                                        </button>
-                                    </div>
-                                )}
-
+                                {msg.recommendation?.itinerary?.some(day => day.courses.length) ? (
+                                    <TripResult msg={msg} busy={loading} onRetry={() => {
+                                        const retry = msg.retry;
+                                        if (retry) void handleSendToAI(retry.query, retry.options, retry.tags);
+                                    }} />
+                                ) : <div>{msg.text}</div>}
                             </div>
                         </div>
                     ))}
