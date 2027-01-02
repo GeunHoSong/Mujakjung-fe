@@ -1,0 +1,216 @@
+/* 1. FAQ 전체 배경 */
+.faq-page {
+    min-height: calc(100vh - 70px);
+    background-color: #f8f7f2;
+    padding: 60px 24px 80px;
+    color: #103f35;
+    box-sizing: border-box;
+}
+
+/* 2. 컨테이너 */
+.faq-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* 3. 고객센터 돌아가기 */
+.faq-back {
+    border: none;
+    background: transparent;
+    color: #103f35;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 0;
+    margin-bottom: 30px;
+    cursor: pointer;
+}
+
+/* 4. 상단 제목 */
+.faq-heading {
+    margin-bottom: 28px;
+}
+
+.faq-heading h1 {
+    font-size: 36px;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+
+.faq-heading p {
+    font-size: 16px;
+    color: #6b7684;
+}
+
+/* 5. 검색창 */
+.faq-search {
+    margin-bottom: 28px;
+}
+
+.faq-search input {
+    width: 100%;
+    padding: 20px;
+    border: 1px solid #dfe5e1;
+    border-radius: 16px;
+    background: #ffffff;
+    font-size: 16px;
+    box-sizing: border-box;
+    outline: none;
+}
+
+.faq-search input:focus {
+    border-color: #26764f;
+    box-shadow: 0 0 0 3px #eaf5f0;
+}
+
+/* 6. 대분류 버튼 */
+.faq-categories {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.faq-categories button {
+    padding: 12px 20px;
+    border: 1px solid #dfe5e1;
+    border-radius: 30px;
+    background: #ffffff;
+    color: #103f35;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.faq-categories button:hover {
+    background: #eaf5f0;
+}
+
+.faq-categories button.active {
+    background: linear-gradient(90deg, #26764f, #06483c);
+    border-color: transparent;
+    color: #ffffff;
+}
+
+/* 7. 세부 키워드 영역 */
+.faq-keywords {
+    padding: 24px;
+    background: #eaf5f0;
+    border-radius: 18px;
+    margin-bottom: 24px;
+}
+
+.faq-keywords h3 {
+    margin: 0 0 16px;
+    font-size: 16px;
+}
+
+.faq-keyword-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.faq-keyword-list button {
+    padding: 10px 16px;
+    border: 1px solid #d4e5dc;
+    border-radius: 12px;
+    background: #ffffff;
+    color: #103f35;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.faq-keyword-list button.active {
+    background: #103f35;
+    border-color: #103f35;
+    color: #ffffff;
+}
+
+/* 8. 질문 목록 */
+.faq-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.faq-item {
+    background: #ffffff;
+    border: 1px solid #e5e8e5;
+    border-radius: 16px;
+    overflow: hidden;
+}
+
+.faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 22px 24px;
+    border: none;
+    background: transparent;
+    color: #103f35;
+    font-size: 16px;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+}
+
+.faq-question:hover {
+    background: #f5f9f6;
+}
+
+/* 9. 답변 영역 */
+.faq-answer {
+    padding: 20px 24px;
+    background: #f5f9f6;
+    border-top: 1px solid #e5e8e5;
+    color: #4e5968;
+    font-size: 15px;
+    line-height: 1.8;
+}
+
+.faq-answer p {
+    margin: 0;
+}
+
+/* 10. 검색 결과 없음 */
+.faq-empty {
+    padding: 50px 20px;
+    text-align: center;
+    background: #ffffff;
+    border-radius: 18px;
+}
+
+.faq-empty p {
+    color: #6b7684;
+    line-height: 1.7;
+}
+
+/* 11. 1:1 문의 연결 */
+.faq-inquiry {
+    margin-top: 36px;
+    padding: 32px 24px;
+    background: #eaf5f0;
+    border-radius: 20px;
+    text-align: center;
+}
+
+.faq-inquiry h3 {
+    margin: 0 0 12px;
+}
+
+.faq-inquiry p {
+    color: #6b7684;
+}
+.faq-inquiry button {
+    padding: 14px 32px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(90deg, #26764f, #06483c);
+    color: #ffffff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+}

@@ -1,0 +1,64 @@
+@media screen and (max-width: 768px) {
+     /* 1. 모바일 페이지 배경 */
+     .inquiry-page{
+        padding: 28px 20px 100px;
+        min-height: calc(100vh - 70px);
+     }
+       /* 2. 컨테이너 */
+    .inquiry-container{
+        width: 100%;
+        max-width: 100%;
+    }
+    /* 3. 고객센터 돌아가기 */
+    .inquiry-back{
+        font-size: 14px;
+        margin-bottom: 24px;
+    }
+    /* 4. 상단 제목 */
+    .inquiry-heading {
+        margin-bottom: 24px;
+    }
+     .inquiry-heading h1{
+        font-size: 28px;
+        margin: 10px 0;
+    }
+    .inquiry-heading p{
+        font-size: 14px;
+        line-height: 1.6;
+
+    }
+    /* 5. 문의 폼 카드 */
+    .inquiry-form {
+        padding: 22px 18px;
+        border-radius: 20px;
+        gap: 24px;
+    }
+    /* 6. 입력 항목 */
+    .inquiry-field {
+        gap: 8px;
+    }
+    .inquiry-field label {
+        font-size: 14px;
+    } 
+     .inquiry-field input,
+    .inquiry-field textarea{
+        padding: 14px;
+        font-size: 16px;
+        border-radius: 10px;
+    }
+    .inquiry-field textarea {
+        min-height: 180px;
+    }
+     /* 7. 안내 문구 */
+    .inquiry-help,
+    .inquiry-count {
+         font-size: 12px;
+    }
+    /* 8. 문의 전송 버튼 */
+    .inquiry-submit{
+        padding: 16px;
+        font-size: 15px;
+        border-radius: 12px;
+    }
+
+}

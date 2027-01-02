@@ -1,0 +1,148 @@
+/* 1. 고객센터 전체 배경 */
+.support-page {
+    min-height: calc(100vh - 70px);
+    background-color: #f8f7f2;
+    padding: 60px 24px 80px;
+    color: #103f35;
+    box-sizing: border-box;
+}
+
+/* 2. 컨테이너 */
+.support-container {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+/* 3. 상단 제목 */
+.support-heading {
+    margin-bottom: 40px;
+}
+
+.support-label {
+    color: #26764f;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.support-heading h1 {
+    font-size: 40px;
+    font-weight: 800;
+    margin: 14px 0;
+}
+
+.support-heading p {
+    color: #6b7684;
+    font-size: 16px;
+    line-height: 1.7;
+}
+
+/* 4. 자주 찾는 키워드 영역 */
+.support-keywords {
+    background: #ffffff;
+    border: 1px solid #e5e8e5;
+    border-radius: 24px;
+    padding: 30px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 20px rgba(16, 63, 53, 0.04);
+}
+
+.support-keywords h2 {
+    font-size: 20px;
+    margin: 0 0 22px;
+}
+
+/* 5. 키워드 버튼 */
+.support-keyword-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.support-keyword-list button {
+    padding: 12px 20px;
+    border: 1px solid #d4e5dc;
+    border-radius: 30px;
+    background: #eaf5f0;
+    color: #103f35;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.support-keyword-list button:hover {
+    background: #103f35;
+    color: #ffffff;
+}
+
+/* 6. 고객 지원 메뉴 */
+.support-menu h2 {
+    font-size: 22px;
+    margin: 0 0 20px;
+}
+
+/* 7. 고객 지원 카드 */
+.support-menu-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    width: 100%;
+    padding: 28px;
+    margin-bottom: 16px;
+    border: 1px solid #e5e8e5;
+    border-radius: 20px;
+    background: #ffffff;
+    text-align: left;
+    color: #103f35;
+    box-sizing: border-box;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.support-menu-card:hover {
+    border-color: #26764f;
+    background: #f5f9f6;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(16, 63, 53, 0.06);
+}
+
+/* 8. 메뉴 아이콘 */
+.support-menu-icon {
+    width: 56px;
+    height: 56px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf5f0;
+    color: #26764f;
+    border-radius: 16px;
+    font-size: 26px;
+    font-weight: 700;
+}
+
+/* 9. 메뉴 설명 */
+.support-menu-text {
+    flex: 1;
+    min-width: 0;
+}
+
+.support-menu-text h3 {
+    margin: 0 0 8px;
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.support-menu-text p {
+    margin: 0;
+    color: #6b7684;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* 10. 이동 화살표 */
+.support-arrow {
+    color: #26764f;
+    font-size: 28px;
+    flex-shrink: 0;
+}

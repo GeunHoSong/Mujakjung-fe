@@ -42,12 +42,12 @@ function Footer() {
               <Link to="/support">고객센터</Link>
             </li>
             <li>
-              <Link to="/support">
+              <Link to="/support/faq">
                 자주 묻는 질문 (FAQ)
               </Link>
             </li>
             <li>
-              <Link to="/support">1:1 문의하기</Link>
+              <Link to="/support/inquiry">1:1 문의하기</Link>
             </li>
           </ul>
         </div>

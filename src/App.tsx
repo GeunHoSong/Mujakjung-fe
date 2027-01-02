@@ -9,6 +9,8 @@ import TravelDetail from "./pages/travel/TravelDetail";
 import AdminMain from "./pages/admin/AdminMain";
 import Mypage from "./pages/mypage/MyPage";
 import AdminMainMember from "./pages/admin/AdminMember";
+import FaqPage from "./pages/support/FaqPage";
+import InquiryPage from "./pages/support/InquiryPage";
 
 import Footer from "./components/Footer";
 import Header from "./components/Header";
@@ -136,6 +138,9 @@ function App() {
           <Route path="/privacy" element={<Privacy/>}/>
           <Route path="/about" element={<About />} />
           <Route path="/directions" element={<Directions />} />
+          <Route path="/support" element={<SupportPage />} />
+          <Route path="/support/faq" element={<FaqPage />} />
+          <Route path="/support/inquiry" element={<InquiryPage />} />
           
         </Routes>
 

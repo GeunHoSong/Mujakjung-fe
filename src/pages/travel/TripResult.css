@@ -150,7 +150,7 @@
     box-sizing: border-box;
 }
 /* 여행지 사진 영역 */
-.mj-phot{
+.mj-photo{
     position: relative;
     overflow: hidden;
     min-height: 150px;
@@ -273,4 +273,73 @@
     color: #2F5D50;
     cursor: pointer;
     font-weight: 700;
+}
+
+/* 13. 팝업 제목 */
+.mj-detail-dialog h3 {
+    margin: 0 0 20px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #191F28;
+}
+
+/* 팝업 설명 */
+.mj-detail-dialog p {
+    font-size: 15px;
+    line-height: 1.7;
+    color: #4E5968;
+}
+
+/* 장소 검색 영역 */
+.mj-detail-dialog form {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0;
+}
+
+/* 장소 검색 입력창 */
+.mj-detail-dialog input {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid #D5DED7;
+    border-radius: 10px;
+    font-size: 14px;
+    outline: none;
+}
+
+.mj-detail-dialog input:focus {
+    border-color: #2F5D50;
+}
+
+/* 검색 버튼 */
+.mj-detail-dialog form button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 10px;
+    background-color: #2F5D50;
+    color: #FFFFFF;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+/* 장소 검색 결과 */
+.mj-hit {
+    display: block;
+    width: 100%;
+    padding: 16px;
+    margin-bottom: 8px;
+    border: 1px solid #E5EBE8;
+    border-radius: 12px;
+    background-color: #FFFFFF;
+    text-align: left;
+    cursor: pointer;
+}
+
+.mj-hit:hover {
+    background-color: #EAF3EB;
+}
+
+.mj-hit small {
+    color: #4E5968;
 }

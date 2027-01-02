@@ -1,0 +1,97 @@
+@media screen and (max-width: 768px) {
+
+    /* 1. 모바일 전체 배경 */
+    .support-page {
+        min-height: calc(100dvh - 70px);
+        background-color: #f8f7f2;
+        padding: 28px 20px 100px;
+    }
+
+    /* 2. 컨테이너 */
+    .support-container {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    /* 3. 상단 제목 */
+    .support-heading {
+        margin-bottom: 28px;
+    }
+
+    .support-label {
+        font-size: 13px;
+    }
+
+    .support-heading h1 {
+        font-size: 28px;
+        margin: 12px 0;
+        line-height: 1.4;
+    }
+
+    .support-heading p {
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    /* 4. 자주 찾는 키워드 */
+    .support-keywords {
+        padding: 20px;
+        border-radius: 20px;
+        margin-bottom: 28px;
+    }
+
+    .support-keywords h2 {
+        font-size: 18px;
+        margin-bottom: 16px;
+    }
+
+    /* 5. 키워드 버튼 */
+    .support-keyword-list {
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .support-keyword-list button {
+        padding: 10px 14px;
+        font-size: 13px;
+    }
+
+    /* 6. 고객 지원 메뉴 */
+    .support-menu h2 {
+        font-size: 20px;
+        margin-bottom: 16px;
+    }
+
+    /* 7. 고객 지원 카드 */
+    .support-menu-card {
+        padding: 20px 16px;
+        gap: 14px;
+        border-radius: 16px;
+        margin-bottom: 12px;
+    }
+
+    /* 8. 메뉴 아이콘 */
+    .support-menu-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 22px;
+        border-radius: 12px;
+    }
+
+    /* 9. 메뉴 설명 */
+    .support-menu-text h3 {
+        font-size: 16px;
+        margin-bottom: 6px;
+    }
+
+    .support-menu-text p {
+        font-size: 13px;
+        line-height: 1.5;
+        word-break: keep-all;
+    }
+
+    /* 10. 이동 화살표 */
+    .support-arrow {
+        font-size: 24px;
+    }
+}
